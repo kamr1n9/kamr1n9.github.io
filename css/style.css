@@ -234,7 +234,7 @@ p { margin: 0; }
   transition: transform .3s ease, box-shadow .3s ease;
 }
 .about__photo {
-  display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover;
+  display: block; width: 100%; height: auto; aspect-ratio: 1 / 1; object-fit: cover;
   transition: transform .6s ease;
 }
 /* Hover (nur mit Maus): Rahmen hebt sich wie die Projektkarten, Foto zoomt sanft hinein */
