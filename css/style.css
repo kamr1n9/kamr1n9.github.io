@@ -225,11 +225,12 @@ p { margin: 0; }
 
 /* ---------- About ---------- */
 .band { background: var(--soft); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-/* Text links, Laborfoto rechts (etwas breitere Spalte), beide vertikal mittig */
-.about { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 40px 64px; align-items: center; }
+/* Text links, Laborfoto rechts (höchstens 480 px breit), beide vertikal mittig */
+.about { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 480px); gap: 40px 64px; align-items: center; }
 @media (max-width: 900px) { .about { grid-template-columns: minmax(0, 1fr); } }
 /* Rahmen ums Laborfoto: schneidet das beim Hover leicht vergrößerte Bild ab */
 .about__media {
+  max-width: 480px;
   overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: var(--tile);
   transition: transform .3s ease, box-shadow .3s ease;
 }
@@ -381,6 +382,7 @@ p { margin: 0; }
 }
 .figure video { background: #000; }
 .fig-grid .figure img { max-height: 520px; }
+.figure--small img { max-height: 500px; }
 .figure figcaption { margin-top: 8px; font-size: 14px; line-height: 1.5; color: var(--faint); }
 .fig-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start; }
 .fig-grid--stack { grid-template-columns: minmax(0, 1fr); gap: 28px; }
