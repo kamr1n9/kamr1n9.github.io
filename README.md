@@ -28,6 +28,9 @@ assets/               CV (Kamran_Agayev_Resume.pdf)
   update the project count.
 - **Link preview:** `images/og-image.jpg` (1200×630) for the homepage; project pages use their
   card image.
+- **After changing CSS or JS:** bump the `?v=` number on `css/style.css` and `js/card-video.js` in
+  every HTML file (search and replace). Browsers keep these files for up to 4 hours, and the new
+  number makes them load the new version right away. For a changed image, use a new file name.
 
 ## Preview locally
 
