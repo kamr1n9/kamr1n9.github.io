@@ -136,7 +136,8 @@ p { margin: 0; }
 /* ---------- Now-Leiste ---------- */
 .now { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: var(--soft); }
 .now .wrap { display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: baseline; padding-top: 16px; padding-bottom: 16px; }
-.now__text { font-size: 16px; color: var(--ink-2); }
+/* Text bleibt neben dem Label und bricht dort um; erst auf schmalen Bildschirmen rutscht er darunter */
+.now__text { flex: 1 1 320px; min-width: 0; font-size: 16px; color: var(--ink-2); }
 
 /* ---------- Abschnitte ---------- */
 .section { padding-top: 96px; padding-bottom: 72px; }
