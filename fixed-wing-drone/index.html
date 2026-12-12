@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MQ-9 Fixed Wing Drone – Kamran Agayev</title>
+  <meta name="description" content="A self-designed, modular fixed-wing UAV built from the ground up with a teammate — featuring a 3D-printed fuselage and control surfaces, foam-board wings…">
+  <link rel="canonical" href="https://kamranaghayev.co/fixed-wing-drone/">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://kamranaghayev.co/fixed-wing-drone/">
+  <meta property="og:title" content="MQ-9 Fixed Wing Drone – Kamran Agayev">
+  <meta property="og:description" content="A self-designed, modular fixed-wing UAV built from the ground up with a teammate — featuring a 3D-printed fuselage and control surfaces, foam-board wings…">
+  <meta property="og:image" content="https://kamranaghayev.co/images/projects/fixed-wing-drone.jpg">
+  <meta property="og:image:width" content="960">
+  <meta property="og:image:height" content="540">
+  <meta property="og:image:alt" content="MQ-9 Fixed Wing Drone – Kamran Agayev">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../" aria-label="Kamran Agayev – home"><span class="brand__mark" aria-hidden="true">KA</span>Kamran Agayev</a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="../#about">About</a>
+      <a href="../#skills">Skills</a>
+      <a href="../#projects">Projects</a>
+      <a href="../#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap page-head page-head--split">
+    <div class="page-head__text">
+      <a class="back mono" href="../#projects">← All projects</a>
+      <p class="mono accent">AEROSPACE · UAV DESIGN</p>
+      <h1>MQ-9 Fixed Wing Drone</h1>
+      <p class="lead">A self-designed, modular fixed-wing UAV built from the ground up with a teammate — featuring a 3D-printed fuselage and control surfaces, foam-board wings supported by carbon-fiber spars, and a fully integrated avionics system tested on the ground.</p>
+      <ul class="chips"><li>SpeedyBee F405 Wing FC</li><li>3D-Printed Structure</li><li>Carbon-Fiber Spars</li><li>FPV / GPS</li></ul>
+    </div>
+    <div class="page-head__media">
+      <figure class="figure figure--hero"><img src="../images/fixed-wing-drone/image-1-scaled.jpg" alt="Fixed-wing drone" width="1200" height="1600" style="object-position: 50% 55%" decoding="async"><figcaption>Fixed-wing drone — maiden flight.</figcaption></figure>
+    </div>
+  </div>
+
+  <article class="wrap cs">
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">01</p><h2>Overview</h2></header>
+      <div class="cs-body prose">
+        <p>Built around modern long-endurance fixed-wing UAV architecture, the goal was a lightweight, modular, inexpensive platform — mixing additive manufacturing with classic model-aircraft construction and current UAV avionics.</p>
+        <p>My part of the build was the electronics: wiring every system, installing and configuring the flight controller, running thrust and propulsion tests to confirm power performance, and supporting the mechanical design through CAD integration alongside a teammate who led that side.</p>
+        <figure class="figure"><img src="../images/fixed-wing-drone/image-2.jpg" alt="Fixed-wing drone" width="450" height="347" loading="lazy" decoding="async"></figure>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">02</p><h2>Structure &amp; mechanical design</h2></header>
+      <div class="cs-body prose">
+        <p>The fuselage and most structural components were fully 3D-printed in <strong>SUNLU PLA+</strong>, chosen for dimensional accuracy on large parts, added toughness over standard PLA, and easy post-processing:</p>
+        <ul><li>Modular, multi-part fuselage sections</li><li>Vertical and horizontal stabilizers</li><li>All control surfaces — ailerons, elevator, rudder</li><li>Servo mounts, motor mount, and internal brackets</li><li>Landing / stand structure</li></ul>
+        <p>Carbon-fiber tubes serve as the main load-bearing elements — longitudinal reinforcements and wing spars — with M3 threaded inserts at critical joints so the airframe can be assembled, repaired, and modified rather than treated as disposable.</p>
+        <div class="fig-grid fig-grid--stack"><figure class="figure"><img src="../images/fixed-wing-drone/imgi_7_la.png" alt="3D-printed fuselage section." width="933" height="374" loading="lazy" decoding="async"><figcaption>3D-printed fuselage section.</figcaption></figure><figure class="figure"><img src="../images/fixed-wing-drone/imgi_8_Screenshot-2026-08-28-123736.jpg" alt="Fuselage sections, exploded view." width="1054" height="390" loading="lazy" decoding="async"><figcaption>Fuselage sections, exploded view.</figcaption></figure></div>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">03</p><h2>Wing construction</h2></header>
+      <div class="cs-body prose">
+        <p>The wings themselves are cut from lightweight foam board rather than printed — lower mass, smoother aerodynamic surfaces, and better bending durability for the structural weight than a printed wing could offer.</p>
+        <p>3D-printed airfoil profile ribs sit at the critical load and interface points, giving the carbon-fiber spars accurate positioning and a rigid interface into the fuselage via bespoke printed adapters — a hybrid structure combining the efficiency and low mass of foam wings with the precision and repeatability of printed parts.</p>
+        <figure class="figure"><video src="../images/fixed-wing-drone/IMG_wing.mp4" controls preload="metadata" playsinline aria-label="Video"></video><figcaption>Wing spar / rib assembly.</figcaption></figure>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">04</p><h2>Electronics &amp; avionics</h2></header>
+      <div class="cs-body prose">
+        <p>Flight capability runs through a <strong>SpeedyBee F405 Wing</strong> flight controller — purpose-built for fixed-wing platforms — interfacing the receiver, GPS, airspeed sensor, VTX, camera, ESC, and control servos.</p>
+        <figure class="figure"><video src="../images/fixed-wing-drone/IMG_goundtest.mp4" controls preload="metadata" playsinline aria-label="Video"></video><figcaption>Ground test</figcaption></figure>
+        <figure class="figure"><img src="../images/fixed-wing-drone/image-2-2.jpg" alt="Flight controller at the center of GPS, receiver, airspeed sensor, analog VTX/cam, ESC, and servo connections, powered from the LiPo through the ESC." width="804" height="557" loading="lazy" decoding="async"><figcaption>Flight controller at the center of GPS, receiver, airspeed sensor, analog VTX/cam, ESC, and servo connections, powered from the LiPo through the ESC.</figcaption></figure>
+        <ul><li>RC controller and receiver</li><li>Brushless motor with matching ESC</li><li>GPS module</li><li>Digital servos — standard and metal-gear variants</li><li>FPV video transmitter (VTX)</li><li>Two LiPo battery configurations, large and small</li><li>LiPo charger and adapter system</li></ul>
+      </div>
+    </section>
+  </article>
+
+  <nav class="wrap pager" aria-label="More projects">
+    <a href="../lateral-rapid-diagnostic-machine/"><span class="mono faint">← PREVIOUS</span><strong>Senior Capstone</strong></a>
+    <a href="../smart-weather-station/"><span class="mono faint">NEXT →</span><strong>Smart Weather Station</strong></a>
+  </nav>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap mono">
+    <span>© 2026 Kamran Agayev. All rights reserved.</span>
+  </div>
+</footer>
+</body>
+</html>

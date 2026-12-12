@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Integral Control and Anti-Windup – Kamran Agayev</title>
+  <meta name="description" content="The previous section showed that a PD controller can develop a steady-state error when a constant disturbance or model mismatch is present.">
+  <link rel="canonical" href="https://kamranaghayev.co/integral-control-and-anti-windup/">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://kamranaghayev.co/integral-control-and-anti-windup/">
+  <meta property="og:title" content="Integral Control and Anti-Windup – Kamran Agayev">
+  <meta property="og:description" content="The previous section showed that a PD controller can develop a steady-state error when a constant disturbance or model mismatch is present.">
+  <meta property="og:image" content="https://kamranaghayev.co/images/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Integral Control and Anti-Windup – Kamran Agayev">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../" aria-label="Kamran Agayev – home"><span class="brand__mark" aria-hidden="true">KA</span>Kamran Agayev</a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="../#about">About</a>
+      <a href="../#skills">Skills</a>
+      <a href="../#projects">Projects</a>
+      <a href="../#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap page-head">
+    <a class="back mono" href="../expository-webpage/">← Guide contents</a>
+    <p class="mono accent">AEROSTABILIZE THEORY · PART 7 OF 9</p>
+    <h1>Integral Control and Anti-Windup</h1>
+    <p class="lead">The previous section showed that a PD controller can develop a steady-state error when a constant disturbance or model mismatch is present.</p>
+  </div>
+
+  <article class="wrap cs">
+    <section class="cs-section cs-section--intro">
+      <div class="cs-body prose">
+        <p>Integral control provides a way to remove this persistent offset.</p>
+        <p>A proportional controller reacts to the current error,</p>
+        <div class="eq">$$u_P = K_p e,$$</div>
+        <p>while a derivative controller reacts to the rate of change of the error,</p>
+        <div class="eq">$$u_D = K_d \dot{e}.$$</div>
+        <p>Integral control introduces a third contribution,</p>
+        <div class="eq">$$u_I = K_i \int e(t)\, dt.$$</div>
+        <p>The integral term accumulates error over time.</p>
+        <p>If a small error remains for a long period, the accumulated integral becomes larger. This allows the controller to gradually generate additional control effort.</p>
+        <p>A PID controller therefore combines the three terms:</p>
+        <div class="eq">$$u = K_p e + K_i \int e(t)\, dt + K_d \dot{e}.$$</div>
+        <p>The three terms have different purposes:</p>
+        <ul><li>The proportional term reacts to the current error.</li><li>The integral term reacts to accumulated past error.</li><li>The derivative term provides damping by reacting to the rate of change.</li></ul>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">01</p><h2>Why integral action removes steady-state error</h2></header>
+      <div class="cs-body prose">
+        <p>Suppose a constant disturbance requires an additional control input.</p>
+        <p>With proportional control alone,</p>
+        <div class="eq">$$u_P = K_p e.$$</div>
+        <p>A nonzero error may therefore be required to generate a constant additional control effort.</p>
+        <p>Integral control behaves differently.</p>
+        <p>As long as an error remains,</p>
+        <div class="eq">$$\dot{I} = e,$$</div>
+        <p>where</p>
+        <div class="eq">$$I = \int e(t)\, dt.$$</div>
+        <p>The integral state continues to change until enough additional control effort has been generated.</p>
+        <p>The integral contribution is</p>
+        <div class="eq">$$u_I = K_i I.$$</div>
+        <p>Therefore, the controller can maintain a nonzero corrective input even when the tracking error eventually approaches zero.</p>
+        <p>Ideally,</p>
+        <div class="eq">$$e_{ss} \rightarrow 0.$$</div>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">02</p><h2>AeroStabilize example: payload mismatch</h2></header>
+      <div class="cs-body prose">
+        <p>AeroStabilize uses integral action in the altitude controller to compensate for a mass mismatch.</p>
+        <p>The controller assumes the nominal vehicle mass</p>
+        <div class="eq">$$m_{ctrl} = 1.5\ \text{kg},$$</div>
+        <p>while the simulated nonlinear plant has a mass of</p>
+        <div class="eq">$$m_{actual} = 1.8\ \text{kg}.$$</div>
+        <p>The actual vehicle is therefore 20% heavier than the model used by the controller.</p>
+        <p>The altitude error is</p>
+        <div class="eq">$$e_z = z_{des} - z.$$</div>
+        <p>AeroStabilize introduces an integral state</p>
+        <div class="eq">$$I_z = \int e_z(t)\, dt.$$</div>
+        <p>Its dynamics are</p>
+        <div class="eq">$$\dot{I}_z = e_z.$$</div>
+        <p>The altitude controller becomes</p>
+        <div class="eq">$$T = m_{ctrl}\,g + K_{p,z}e_z + K_{i,z}I_z + K_{d,z}e_{vz}.$$</div>
+        <p>For this simulation,</p>
+        <div class="eq">$$K_{p,z} = 4.0, \qquad K_{i,z} = 1.0, \qquad K_{d,z} = 3.0.$$</div>
+        <p>The integral term gradually produces the additional thrust required to support the heavier vehicle.</p>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">03</p><h2>The integral state</h2></header>
+      <div class="cs-body prose">
+        <p>The original nonlinear AeroStabilize model contains 12 physical states.</p>
+        <p>The PID altitude simulation adds one additional state:</p>
+        <div class="eq">$$I_z.$$</div>
+        <p>The simulation therefore contains 13 states.</p>
+        <p>Unlike position, velocity, attitude, or angular rate, the integral state is not a physical property of the quadcopter.</p>
+        <p>It represents controller memory.</p>
+        <p>For example, if</p>
+        <div class="eq">$$e_z &gt; 0,$$</div>
+        <p>then</p>
+        <div class="eq">$$\dot{I}_z &gt; 0,$$</div>
+        <p>and the integral state increases.</p>
+        <p>If</p>
+        <div class="eq">$$e_z &lt; 0,$$</div>
+        <p>then</p>
+        <div class="eq">$$\dot{I}_z &lt; 0,$$</div>
+        <p>and the integral state decreases.</p>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">04</p><h2>Actuator saturation</h2></header>
+      <div class="cs-body prose">
+        <p>Integral control introduces an important practical problem.</p>
+        <p>Real motors cannot produce unlimited thrust.</p>
+        <p>Each motor has a minimum and maximum possible thrust:</p>
+        <div class="eq">$$T_{i,min} \le T_i \le T_{i,max}.$$</div>
+        <p>If the controller requests a thrust above this limit, the motor cannot provide it.</p>
+        <p>The actuator is then said to be saturated.</p>
+        <p>For example,</p>
+        <div class="eq">$$T_{i,requested} &gt; T_{i,max}.$$</div>
+        <p>The actual motor thrust remains limited to</p>
+        <div class="eq">$$T_i = T_{i,max}.$$</div>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">05</p><h2>Integrator windup</h2></header>
+      <div class="cs-body prose">
+        <p>A problem occurs if the integral state continues accumulating error while the motors are already saturated.</p>
+        <p>Without anti-windup, AeroStabilize uses</p>
+        <div class="eq">$$\dot{I}_z = e_z$$</div>
+        <p>even during actuator saturation.</p>
+        <p>The controller may request more thrust, but the motors cannot provide it.</p>
+        <p>The altitude error therefore remains, causing the integral state to continue increasing.</p>
+        <p>This is called integrator windup.</p>
+        <p>Once the quadcopter finally approaches the desired altitude, the accumulated integral state may still be very large.</p>
+        <p>The controller can therefore continue requesting excessive upward thrust even though the altitude error has become small.</p>
+        <p>This can cause</p>
+        <ul><li>excessive overshoot,</li><li>slower recovery,</li><li>longer settling time,</li><li>and unnecessary control effort.</li></ul>
+        <p>Without anti-windup, the integral state grows significantly while the motors are saturated, reaching a much larger value before slowly decreasing. With anti-windup, the integral accumulation is limited, preventing excessive stored control action and allowing the controller to recover more quickly.</p>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">06</p><h2>Anti-windup</h2></header>
+      <div class="cs-body prose">
+        <p>Anti-windup prevents the integral state from continuing to grow when the actuator is already saturated and additional integration would make the situation worse.</p>
+        <p>AeroStabilize uses <strong>conditional integration</strong>.</p>
+        <p>Normally,</p>
+        <div class="eq">$$\dot{I}_z = e_z.$$</div>
+        <p>The controller first calculates the requested motor thrusts and then applies the motor limits.</p>
+        <p>The requested total thrust is</p>
+        <div class="eq">$$T_{requested} = \sum_{i=1}^{4} T_{i,raw},$$</div>
+        <p>while the actual available thrust is</p>
+        <div class="eq">$$T_{applied} = \sum_{i=1}^{4} T_{i,sat}.$$</div>
+        <p>If</p>
+        <div class="eq">$$T_{requested} &gt; T_{applied}$$</div>
+        <p>and</p>
+        <div class="eq">$$e_z &gt; 0,$$</div>
+        <p>the controller is already asking for more upward thrust than the motors can produce.</p>
+        <p>Increasing the integral state would only increase this impossible request.</p>
+        <p>The integral dynamics are therefore changed to</p>
+        <div class="eq">$$\dot{I}_z = 0.$$</div>
+        <p>The same logic is applied when the motors are saturated at the lower thrust limit.</p>
+        <p>Once continued integration would no longer push the actuators further into saturation, normal integration resumes.</p>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">07</p><h2>Anti-windup stress test</h2></header>
+      <div class="cs-body prose">
+        <p>AeroStabilize includes a separate test designed specifically to demonstrate integrator windup.</p>
+        <p>The initial altitude is</p>
+        <div class="eq">$$z(0) = 0,$$</div>
+        <p>and the commanded altitude is</p>
+        <div class="eq">$$z_{des} = 5\ \text{m}.$$</div>
+        <p>The PID gains are</p>
+        <div class="eq">$$K_{p,z} = 4.0, \qquad K_{i,z} = 1.5, \qquad K_{d,z} = 3.0.$$</div>
+        <p>The maximum thrust of each motor is deliberately reduced to</p>
+        <div class="eq">$$T_{i,max} = 4.3\ \text{N}.$$</div>
+        <p>This makes actuator saturation much more likely during the large altitude command.</p>
+        <p>Two cases are simulated:</p>
+        <ol><li>PID without anti-windup,</li><li>PID with conditional-integration anti-windup.</li></ol>
+        <figure class="figure"><img src="../images/integral-control-and-anti-windup/fig-1.png" alt="PID Altitude Control: Anti-Windup Comparison, altitude versus time with and without anti-windup against the desired altitude of 5 m" loading="lazy"><figcaption>Figure 6: Anti-Windup Stress Test</figcaption></figure>
+        <p>Without anti-windup, the integral state continues increasing while the motors are saturated.</p>
+        <p>With anti-windup, integration is paused when further integral action would drive the motors farther into saturation.</p>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">08</p><h2>Why anti-windup helps</h2></header>
+      <div class="cs-body prose">
+        <p>Without anti-windup, the integrator can store a large amount of unnecessary control action during saturation.</p>
+        <p>When the vehicle approaches the desired altitude, this stored control effort does not disappear immediately.</p>
+        <p>The vehicle can therefore overshoot the desired altitude.</p>
+        <p>With anti-windup, the integral state is prevented from growing unnecessarily during saturation.</p>
+        <p>This reduces the amount of stored control effort and allows the controller to settle more quickly.</p>
+        <p>Integral control and anti-windup therefore solve two different problems.</p>
+        <p>Integral control reduces steady-state error.</p>
+        <p>Anti-windup prevents excessive integral accumulation when actuator limits are reached.</p>
+        <aside class="callout"><p class="callout__label">Engineering Takeaway</p><p>Integral action gives the controller memory.</p><p>A persistent error changes the integral state until enough additional control effort is available to remove the steady-state offset.</p><p>However, actuators have physical limits. If the integrator continues accumulating error while the motors are saturated, integrator windup can occur.</p><p>AeroStabilize therefore uses conditional-integration anti-windup. The altitude integrator is temporarily stopped when the motors are saturated and continued integration would push them farther into saturation.</p><p>Integral action is useful for removing persistent error, while anti-windup is necessary for handling actuator limits safely and predictably.</p></aside>
+      </div>
+    </section>
+  </article>
+
+  <nav class="wrap pager" aria-label="More articles">
+    <a href="../disturbance-rejection-and-steady-state-error/"><span class="mono faint">← PREVIOUS</span><strong>Disturbance Rejection and Steady-State Error</strong></a>
+    <a href="../lqr-theory/"><span class="mono faint">NEXT →</span><strong>LQR Theory</strong></a>
+  </nav>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap mono">
+    <span>© 2026 Kamran Agayev. All rights reserved.</span>
+  </div>
+</footer>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.getElementById('main'),{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)',display:false}]})"></script>
+</body>
+</html>

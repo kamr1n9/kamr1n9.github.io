@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LQR Theory – Kamran Agayev</title>
+  <meta name="description" content="The Linear Quadratic Regulator, or LQR, is a state-feedback control method.">
+  <link rel="canonical" href="https://kamranaghayev.co/lqr-theory/">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://kamranaghayev.co/lqr-theory/">
+  <meta property="og:title" content="LQR Theory – Kamran Agayev">
+  <meta property="og:description" content="The Linear Quadratic Regulator, or LQR, is a state-feedback control method.">
+  <meta property="og:image" content="https://kamranaghayev.co/images/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="LQR Theory – Kamran Agayev">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../" aria-label="Kamran Agayev – home"><span class="brand__mark" aria-hidden="true">KA</span>Kamran Agayev</a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="../#about">About</a>
+      <a href="../#skills">Skills</a>
+      <a href="../#projects">Projects</a>
+      <a href="../#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap page-head">
+    <a class="back mono" href="../expository-webpage/">← Guide contents</a>
+    <p class="mono accent">AEROSTABILIZE THEORY · PART 8 OF 9</p>
+    <h1>LQR Theory</h1>
+    <p class="lead">The Linear Quadratic Regulator, or LQR, is a state-feedback control method.</p>
+  </div>
+
+  <article class="wrap cs">
+    <section class="cs-section cs-section--intro">
+      <div class="cs-body prose">
+        <p>Unlike a classical PD controller, which is usually built by tuning individual gains for individual errors, LQR considers the complete system state at the same time.</p>
+        <p>Instead of asking</p>
+        <p><strong>“How large should each individual gain be?”</strong></p>
+        <p>LQR asks a different question:</p>
+        <p><strong>“What feedback law gives the best compromise between small state error and reasonable control effort?”</strong></p>
+        <p>This makes LQR an optimal-control method.</p>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">01</p><h2>Why move beyond individual PD gains?</h2></header>
+      <div class="cs-body prose">
+        <p>In a cascaded PD controller, different gains are chosen for position, velocity, attitude, and angular-rate errors.</p>
+        <p>For example,</p>
+        <div class="eq">$$a_{x,des} = K_{p,x}e_x + K_{d,x}e_{vx}.$$</div>
+        <p>This approach is intuitive and easy to understand.</p>
+        <p>However, a quadcopter is a coupled multi-variable system.</p>
+        <p>Position, velocity, attitude, and angular rates influence one another.</p>
+        <p>For example, horizontal position cannot be controlled independently from pitch and roll because horizontal acceleration is created by tilting the thrust vector.</p>
+        <p>LQR addresses this problem by considering all relevant states together.</p>
+        <p>Instead of using many separate scalar gains, LQR produces a gain matrix that connects the complete state vector to the control inputs.</p>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">02</p><h2>State-space representation</h2></header>
+      <div class="cs-body prose">
+        <p>LQR is designed using a linear state-space model</p>
+        <div class="eq">$$\dot{\mathbf{x}} = A\mathbf{x} + B\mathbf{u}.$$</div>
+        <p>The vector</p>
+        <div class="eq">$$\mathbf{x}$$</div>
+        <p>contains the states of the system, while</p>
+        <div class="eq">$$\mathbf{u}$$</div>
+        <p>contains the control inputs.</p>
+        <p>The matrix \(A\) describes how the states influence one another.</p>
+        <p>The matrix \(B\) describes how the control inputs affect the states.</p>
+        <p>In AeroStabilize, the state vector is</p>
+        <div class="eq">$$\mathbf{x} = \begin{bmatrix} x &amp; y &amp; z &amp; v_x &amp; v_y &amp; v_z &amp; \phi &amp; \theta &amp; \psi &amp; p &amp; q &amp; r \end{bmatrix}^T.$$</div>
+        <p>The control input vector is</p>
+        <div class="eq">$$\mathbf{u} = \begin{bmatrix} \Delta T &amp; \tau_\phi &amp; \tau_\theta &amp; \tau_\psi \end{bmatrix}^T.$$</div>
+        <p>Here, \(\Delta T\) represents a thrust correction around the hover operating point.</p>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">03</p><h2>Why linearization is needed</h2></header>
+      <div class="cs-body prose">
+        <p>The actual quadcopter dynamics are nonlinear.</p>
+        <p>For example, the thrust direction depends on trigonometric functions of roll, pitch, and yaw, and the rotational dynamics contain coupling terms between the body angular rates.</p>
+        <p>Standard LQR, however, is designed for a linear system.</p>
+        <p>Therefore, the nonlinear quadcopter model is approximated around a chosen operating condition.</p>
+        <p>For AeroStabilize, this operating condition is hover.</p>
+        <p>Near hover,</p>
+        <div class="eq">$$\phi \approx 0, \qquad \theta \approx 0,$$</div>
+        <p>and the vehicle is approximately level.</p>
+        <p>The important horizontal relationships then become</p>
+        <div class="eq">$$\dot{v}_x \approx g\theta$$</div>
+        <p>and</p>
+        <div class="eq">$$\dot{v}_y \approx -g\phi.$$</div>
+        <p>This means that a small pitch angle produces acceleration in the x-direction, while a small roll angle produces acceleration in the y-direction.</p>
+        <p>The kinematic relationships are also linear:</p>
+        <div class="eq">$$\dot{x} = v_x, \qquad \dot{y} = v_y, \qquad \dot{z} = v_z,$$</div>
+        <p>and near hover,</p>
+        <div class="eq">$$\dot{\phi} \approx p, \qquad \dot{\theta} \approx q, \qquad \dot{\psi} \approx r.$$</div>
+        <p>The resulting linear model is only an approximation of the real nonlinear plant, but it is accurate enough near the hover operating point to design the LQR controller.</p>
+        <p>In AeroStabilize, this hover-linearized model is used only for controller design. The finished controller is still evaluated against the nonlinear 6-DOF simulation.</p>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">04</p><h2>What the A and B matrices mean</h2></header>
+      <div class="cs-body prose">
+        <p>The matrix \(A\) describes the internal relationships between the states.</p>
+        <p>For example, the relationship</p>
+        <div class="eq">$$\dot{x} = v_x$$</div>
+        <p>appears inside \(A\).</p>
+        <p>Likewise,</p>
+        <div class="eq">$$\dot{v}_x \approx g\theta$$</div>
+        <p>means that pitch angle influences horizontal acceleration.</p>
+        <p>The matrix \(B\) describes how control inputs affect the system.</p>
+        <p>For vertical motion,</p>
+        <div class="eq">$$\dot{v}_z = \frac{1}{m}\Delta T.$$</div>
+        <p>For rotational motion,</p>
+        <div class="eq">$$\dot{p} = \frac{1}{I_x}\tau_\phi,$$</div>
+        <div class="eq">$$\dot{q} = \frac{1}{I_y}\tau_\theta,$$</div>
+        <p>and</p>
+        <div class="eq">$$\dot{r} = \frac{1}{I_z}\tau_\psi.$$</div>
+        <p>Therefore, \(A\) describes how the system naturally evolves, while \(B\) describes how the controller can influence that evolution.</p>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">05</p><h2>Controllability</h2></header>
+      <div class="cs-body prose">
+        <p>Before designing a state-feedback controller, it is important to determine whether the available control inputs can influence all states that need to be controlled.</p>
+        <p>This property is called controllability.</p>
+        <p>The controllability matrix is</p>
+        <div class="eq">$$\mathcal{C} = \begin{bmatrix} B &amp; AB &amp; A^2B &amp; \cdots &amp; A^{n-1}B \end{bmatrix}.$$</div>
+        <p>For a system with \(n\) states, full controllability requires</p>
+        <div class="eq">$$\text{rank}(\mathcal{C}) = n.$$</div>
+        <p>AeroStabilize has 12 states.</p>
+        <p>Therefore, the hover-linearized model requires</p>
+        <div class="eq">$$\text{rank}(\mathcal{C}) = 12.$$</div>
+        <p>The MATLAB model checks this using</p>
+        <div class="eq">$$\texttt{rank(ctrb(A,B))}.$$</div>
+        <p>The AeroStabilize hover model has full rank, meaning that the four control inputs can influence the complete 12-state linearized system.</p>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">06</p><h2>The main idea of LQR</h2></header>
+      <div class="cs-body prose">
+        <p>The goal of LQR is not simply to make every error as small as possible.</p>
+        <p>If that were the only goal, the controller could become extremely aggressive and request unrealistically large control inputs.</p>
+        <p>Instead, LQR balances two objectives:</p>
+        <ul><li>keep the system close to the desired state,</li><li>avoid excessive control effort.</li></ul>
+        <p>This tradeoff is described by the cost function</p>
+        <div class="eq">$$J = \int_0^\infty \left(\mathbf{x}^T Q \mathbf{x} + \mathbf{u}^T R \mathbf{u}\right) dt.$$</div>
+        <p>LQR chooses the feedback law that minimizes this quantity.</p>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">07</p><h2>The state weighting matrix Q</h2></header>
+      <div class="cs-body prose">
+        <p>The matrix \(Q\) determines how strongly different state errors are penalized.</p>
+        <p>If a state receives a large weight, LQR tries harder to keep that state close to its desired value.</p>
+        <p>For example, suppose position error is considered very important.</p>
+        <p>Then the corresponding position entries in \(Q\) can be increased.</p>
+        <p>If roll and pitch deviations should remain small, their entries can also be increased.</p>
+        <p>In AeroStabilize,</p>
+        <div class="eq">$$Q = \text{diag}(20,\ 20,\ 30,\ 5,\ 5,\ 8,\ 40,\ 40,\ 10,\ 2,\ 2,\ 2).$$</div>
+        <p>These values correspond to the state order</p>
+        <div class="eq">$$x,\ y,\ z,\ v_x,\ v_y,\ v_z,\ \phi,\ \theta,\ \psi,\ p,\ q,\ r.$$</div>
+        <p>For example, roll and pitch receive relatively large weights:</p>
+        <div class="eq">$$Q_\phi = 40, \qquad Q_\theta = 40.$$</div>
+        <p>This tells the optimizer that large roll and pitch deviations are expensive.</p>
+        <p>The exact numbers in \(Q\) are tuning choices.</p>
+        <p>They do not represent physical constants.</p>
+        <p>They represent engineering priorities.</p>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">08</p><h2>The control weighting matrix R</h2></header>
+      <div class="cs-body prose">
+        <p>The matrix \(R\) determines how strongly control effort is penalized.</p>
+        <p>In AeroStabilize,</p>
+        <div class="eq">$$R = \text{diag}(1.0,\ 0.5,\ 0.5,\ 0.5).$$</div>
+        <p>These entries correspond to</p>
+        <div class="eq">$$\Delta T, \qquad \tau_\phi, \qquad \tau_\theta, \qquad \tau_\psi.$$</div>
+        <p>A larger value in \(R\) makes the controller more reluctant to use that control input.</p>
+        <p>A smaller value allows more aggressive control action.</p>
+        <p>Therefore,</p>
+        <div class="eq">$$Q$$</div>
+        <p>describes how much the controller cares about state error, while</p>
+        <div class="eq">$$R$$</div>
+        <p>describes how much the controller cares about control effort.</p>
+        <p>This is the central tuning tradeoff in LQR.</p>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">09</p><h2>The LQR gain matrix</h2></header>
+      <div class="cs-body prose">
+        <p>Once \(A\), \(B\), \(Q\), and \(R\) are defined, LQR computes a feedback gain matrix</p>
+        <div class="eq">$$K.$$</div>
+        <p>In MATLAB,</p>
+        <div class="eq">$$\texttt{K = lqr(A,B,Q,R).}$$</div>
+        <p>The basic LQR feedback law is</p>
+        <div class="eq">$$\mathbf{u} = -K\mathbf{x}.$$</div>
+        <p>For reference tracking, the controller uses the state error instead:</p>
+        <div class="eq">$$\mathbf{e} = \mathbf{x} - \mathbf{x}_{ref}.$$</div>
+        <p>The control correction becomes</p>
+        <div class="eq">$$\Delta\mathbf{u} = -K\mathbf{e}.$$</div>
+        <p>For AeroStabilize,</p>
+        <div class="eq">$$\Delta\mathbf{u} = \begin{bmatrix} \Delta T \\ \tau_\phi \\ \tau_\theta \\ \tau_\psi \end{bmatrix}.$$</div>
+        <p>This means that all twelve state errors can influence all four control commands.</p>
+        <figure class="figure"><img src="../images/lqr-theory/fig-1.png" alt="Basic LQR full-state feedback structure: reference state minus current state gives error e, LQR feedback Δu = −Ke outputs ΔT, τφ, τθ, τψ to the closed-loop plant, whose state x is fed back" loading="lazy"><figcaption>Figure 7: Basic LQR full-state feedback structure. The current state is compared with the reference state, and the resulting state error is mapped through the gain matrix \(K\) to generate thrust and torque corrections.</figcaption></figure>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">10</p><h2>Why LQR is called full-state feedback</h2></header>
+      <div class="cs-body prose">
+        <p>Basic LQR full-state feedback structure. The current state is compared with the reference state, and the resulting state error is mapped through the gain matrix \(K\) to generate thrust and torque corrections.</p>
+        <p>A classical cascaded controller often treats different control problems separately.</p>
+        <p>For example,</p>
+        <div class="eq">$$e_x \rightarrow \theta_{des}$$</div>
+        <p>and then</p>
+        <div class="eq">$$e_\theta \rightarrow \tau_\theta.$$</div>
+        <p>LQR instead considers the complete state-error vector at the same time.</p>
+        <p>Conceptually,</p>
+        <div class="eq">$$\mathbf{e} = \begin{bmatrix} e_x &amp; e_y &amp; e_z &amp; e_{v_x} &amp; e_{v_y} &amp; e_{v_z} &amp; e_\phi &amp; e_\theta &amp; e_\psi &amp; e_p &amp; e_q &amp; e_r \end{bmatrix}^T.$$</div>
+        <p>The gain matrix \(K\) combines these errors to determine the control correction.</p>
+        <p>This allows LQR to account for interactions between different states automatically.</p>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">11</p><h2>LQR around the hover equilibrium</h2></header>
+      <div class="cs-body prose">
+        <p>The linearized model is written around hover.</p>
+        <p>At hover, the quadcopter already requires thrust</p>
+        <div class="eq">$$T_{hover} = mg.$$</div>
+        <p>The LQR controller therefore does not need to generate the entire hover thrust.</p>
+        <p>Instead, it calculates a correction</p>
+        <div class="eq">$$\Delta T.$$</div>
+        <p>The actual thrust command becomes</p>
+        <div class="eq">$$T = mg + \Delta T.$$</div>
+        <p>This distinction is important.</p>
+        <p>LQR is controlling deviations around an equilibrium operating point.</p>
+        <p>For AeroStabilize, that equilibrium is hover.</p>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">12</p><h2>Tracking a moving reference</h2></header>
+      <div class="cs-body prose">
+        <p>Basic LQR regulation is often introduced as a controller that drives the state toward zero.</p>
+        <p>For trajectory tracking, however, the desired state changes with time.</p>
+        <p>A moving reference state can therefore be defined as</p>
+        <div class="eq">$$\mathbf{x}_{ref}(t).$$</div>
+        <p>The controller then works with</p>
+        <div class="eq">$$\mathbf{e}(t) = \mathbf{x}(t) - \mathbf{x}_{ref}(t).$$</div>
+        <p>The control law remains</p>
+        <div class="eq">$$\Delta\mathbf{u} = -K\mathbf{e}.$$</div>
+        <p>This allows the same LQR structure to follow a moving trajectory instead of only regulating the vehicle around one fixed position.</p>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">13</p><h2>Why LQR feedback alone is not always enough</h2></header>
+      <div class="cs-body prose">
+        <p>A moving curved trajectory can require nonzero acceleration even when tracking error is very small.</p>
+        <p>For example, a helix requires continuous horizontal acceleration to keep changing direction.</p>
+        <p>If LQR only reacts to the state error,</p>
+        <div class="eq">$$\Delta\mathbf{u} = -K\mathbf{e},$$</div>
+        <p>then some tracking error may be required before the controller produces the needed control action.</p>
+        <p>This is the same general limitation discussed earlier with feedback-only control.</p>
+        <p>The problem is not that LQR is incorrect.</p>
+        <p>The problem is that the desired trajectory itself requires known motion that can be provided directly through feedforward.</p>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">14</p><h2>LQR with trajectory feedforward</h2></header>
+      <div class="cs-body prose">
+        <p>AeroStabilize therefore combines LQR feedback with trajectory feedforward.</p>
+        <p>For the horizontal motion,</p>
+        <div class="eq">$$\theta_{ff} = \frac{a_{x,ff}}{g},$$</div>
+        <p>and</p>
+        <div class="eq">$$\phi_{ff} = -\frac{a_{y,ff}}{g}.$$</div>
+        <p>These feedforward attitude commands represent the tilt required by the desired trajectory.</p>
+        <p>For vertical motion,</p>
+        <div class="eq">$$T_{ff} = m\left(g + a_{z,ff}\right).$$</div>
+        <p>LQR then provides the correction around this nominal motion:</p>
+        <div class="eq">$$\Delta\mathbf{u} = -K\mathbf{e}.$$</div>
+        <p>The total thrust becomes</p>
+        <div class="eq">$$T = T_{ff} + \Delta T.$$</div>
+        <p>The complete idea is therefore</p>
+        <div class="eq">$$\text{Required Trajectory Motion} + \text{LQR Error Correction.}$$</div>
+        <p>Feedforward provides the nominal motion, while LQR corrects deviations from that motion.</p>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">15</p><h2>Linear design, nonlinear evaluation</h2></header>
+      <div class="cs-body prose">
+        <p>One of the most important ideas in AeroStabilize is that the LQR controller is designed using a linear model but evaluated using the nonlinear plant.</p>
+        <p>The design model is</p>
+        <div class="eq">$$\dot{\mathbf{x}} = A\mathbf{x} + B\mathbf{u}.$$</div>
+        <p>The simulation plant, however, still contains the nonlinear rigid-body equations.</p>
+        <p>This makes it possible to test whether a controller designed around hover remains effective when the actual vehicle moves away from the exact linearization point.</p>
+        <p>It also illustrates an important engineering principle:</p>
+        <p><strong>A linear controller can often control a nonlinear system successfully within a suitable operating region, but its performance must be validated against the real nonlinear dynamics.</strong></p>
+        <figure class="figure"><img src="../images/lqr-theory/fig-2.png" alt="LQR Helix Tracking: Effect of Feedforward. 3D position error versus time for LQR and LQR plus feedforward" loading="lazy"><figcaption>Figure 8: Position Error Plot: LQR vs LQR + Feedforward</figcaption></figure>
+        <p>LQR alone shows a small steady tracking error during the helix trajectory. With feedforward, the required trajectory acceleration is provided directly, allowing the controller to track the reference much more closely.</p>
+        <aside class="callout"><p class="callout__label">Engineering Takeaway</p><p>LQR is a full-state feedback controller based on an optimization problem.</p><p>Instead of tuning every feedback gain independently, LQR selects a gain matrix \(K\) that balances two competing objectives:</p><ul><li>minimizing state error,</li><li>limiting control effort.</li></ul><p>The matrix \(Q\) defines the importance of state errors, while \(R\) defines the cost of control action.</p><p>AeroStabilize designs the LQR controller using a hover-linearized state-space model and then tests it against the full nonlinear quadcopter simulation.</p><p>For trajectory tracking, LQR is combined with feedforward so that the known motion required by the trajectory does not have to be generated entirely from tracking error.</p></aside>
+      </div>
+    </section>
+  </article>
+
+  <nav class="wrap pager" aria-label="More articles">
+    <a href="../integral-control-and-anti-windup/"><span class="mono faint">← PREVIOUS</span><strong>Integral Control and Anti-Windup</strong></a>
+    <a href="../lqi-theory/"><span class="mono faint">NEXT →</span><strong>LQI Theory</strong></a>
+  </nav>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap mono">
+    <span>© 2026 Kamran Agayev. All rights reserved.</span>
+  </div>
+</footer>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.getElementById('main'),{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)',display:false}]})"></script>
+</body>
+</html>

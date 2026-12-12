@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Indoor Mapping Rover – Kamran Agayev</title>
+  <meta name="description" content="A portable ROS 2 robotic platform combining LiDAR-based indoor mapping, planned navigation, and camera-based object detection.">
+  <link rel="canonical" href="https://kamranaghayev.co/autonomous-indoor-mapping-rover/">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://kamranaghayev.co/autonomous-indoor-mapping-rover/">
+  <meta property="og:title" content="Indoor Mapping Rover – Kamran Agayev">
+  <meta property="og:description" content="A portable ROS 2 robotic platform combining LiDAR-based indoor mapping, planned navigation, and camera-based object detection.">
+  <meta property="og:image" content="https://kamranaghayev.co/images/projects/autonomous-indoor-mapping-rover.jpg">
+  <meta property="og:image:width" content="960">
+  <meta property="og:image:height" content="540">
+  <meta property="og:image:alt" content="Indoor Mapping Rover – Kamran Agayev">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../" aria-label="Kamran Agayev – home"><span class="brand__mark" aria-hidden="true">KA</span>Kamran Agayev</a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="../#about">About</a>
+      <a href="../#skills">Skills</a>
+      <a href="../#projects">Projects</a>
+      <a href="../#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap page-head page-head--split">
+    <div class="page-head__text">
+      <a class="back mono" href="../#projects">← All projects</a>
+      <p class="mono accent">ROBOTICS · AUTONOMOUS NAVIGATION</p>
+      <h1>Indoor Mapping Rover</h1>
+      <p class="lead">A portable ROS 2 robotic platform combining LiDAR-based indoor mapping, planned navigation, and camera-based object detection.</p>
+      <ul class="chips"><li>Raspberry Pi 5</li><li>ROS 2</li><li>LiDAR / SLAM</li><li>YOLOv5</li><li>Custom PCB</li></ul>
+    </div>
+    <div class="page-head__media">
+      <figure class="figure figure--hero"><img src="../images/autonomous-indoor-mapping-rover/image-8-Picsart-AiImageEnhancer.png" alt="Indoor mapping rover" width="646" height="448" decoding="async"><figcaption>Rover platform with onboard sensing, computation, and mobility hardware.</figcaption></figure>
+    </div>
+  </div>
+
+  <article class="wrap cs">
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">01</p><h2>Project overview</h2></header>
+      <div class="cs-body prose">
+        <p>Mapping unfamiliar indoor spaces can be time-consuming or unsafe when performed manually, particularly in warehouses or environments with restricted access. This project explores a compact, low-cost mobile rover capable of producing a digital representation of an indoor space and using it for subsequent navigation.</p>
+        <p>The system combines a <strong>Raspberry Pi 5</strong>, LiDAR, a camera, four-motor drive hardware, and a custom power-distribution PCB. In the implemented workflow, the rover is manually driven during the mapping stage while ROS 2 processes LiDAR scans to build a two-dimensional occupancy grid. Once the map has been saved, it can be used to support path planning between selected locations. A separately trained YOLOv5 model identifies selected objects from camera images.</p>
+        <h3>My contributions</h3>
+        <p>My main responsibility was <strong>ROS 2 software development</strong>. I implemented custom ROS 2 nodes and contributed to the software-side integration of the rover. My work involved structuring node communication and handling data exchanged between ROS 2 components to support the mapping workflow.</p>
+        <div class="box-grid"><div class="box"><p class="box__label">Custom ROS 2 nodes</p><p>Node implementation and software logic</p></div><div class="box"><p class="box__label">ROS 2 integration</p><p>Topics, message exchange, and integration workflow</p></div></div>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">02</p><h2>System architecture &amp; hardware</h2></header>
+      <div class="cs-body prose">
+        <p>The rover is organized around three interconnected subsystems: <strong>sensing and communication, onboard processing</strong>, and <strong>power and mobility</strong>. A Raspberry Pi 5 running ROS 2 on Ubuntu 22.04 processes LiDAR scan data and camera imagery. A wireless laptop connection enables monitoring and visualization through RViz.</p>
+        <p>For mobility, the motor controller drives four DC motors based on motion commands from the onboard system. The prototype architecture also includes a custom power-distribution PCB for onboard electronics.</p>
+        <figure class="figure"><img src="../images/autonomous-indoor-mapping-rover/Raspberry-Pi-Rover-System-Architecture.jpg" alt="System architecture" width="1600" height="939" loading="lazy" decoding="async"><figcaption>Figure 1. Hardware and software architecture showing sensor inputs, ROS 2 processing, motor control, and power distribution.</figcaption></figure>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">03</p><h2>ROS 2, SLAM &amp; navigation</h2></header>
+      <div class="cs-body prose">
+        <p>ROS 2 coordinates mapping and navigation. LiDAR measurements are published as <strong>LaserScan</strong> data and processed by the SLAM mapping software to estimate the rover's surroundings. The resulting occupancy grid distinguishes open space from obstacles and can be saved for later use.</p>
+        <p>The navigation workflow is based on a previously generated map. A planning algorithm evaluates candidate routes between selected start and destination points, while the motor-control layer translates commands into rover motion. The illustration below introduces the trade-off between a geometrically shorter route and a route that may be easier to traverse; it is a <strong>conceptual visualization</strong>, not a measured output from the robot.</p>
+        <p><strong>Software development contribution</strong>. I implemented ROS 2 nodes as part of the team's robotics software. Node-to-node data exchange and mapping integration are described here as a working draft pending a review of my original implementation details. The mapping log below documents a successful map export with the existing Navigation2 tool.</p>
+        <figure class="figure"><div class="ph ph--note" role="img" aria-label="Image placeholder 03: ROS 2 code screenshot, coming soon"><span class="ph__tag mono">IMAGE PLACEHOLDER 03</span><strong>ROS 2 Code Screenshot (Coming Soon)</strong><span>Planned image: a readable screenshot of ROS 2 source code, clearly labeled as original project work or later extension.</span></div></figure>
+        <figure class="figure"><img src="../images/autonomous-indoor-mapping-rover/image-10-Picsart-AiImageEnhancer.png" alt="Navigation2 map export" width="1246" height="682" loading="lazy" decoding="async"><figcaption>Figure 2. ROS 2 Navigation2 map export: terminal confirmation that the occupancy-grid map was saved as PGM data and YAML metadata.</figcaption></figure>
+        <h3>Mapping workflow</h3>
+        <ol class="workflow"><li>LiDAR scans the test area as the rover moves.</li><li>ROS 2 and SLAM assemble the scans into an occupancy grid map.</li><li>The saved map becomes the basis for route selection and navigation tests.</li></ol>
+        <figure class="figure"><img src="../images/autonomous-indoor-mapping-rover/Gemini_Generated_Image_e8zax3e8zax3e8za.jpg" alt="Path-planning illustration" width="1024" height="1024" loading="lazy" decoding="async"><figcaption>Figure 3. Conceptual path-planning illustration comparing a shorter geometric route with a longer obstacle-avoiding route; not an output of the rover.</figcaption></figure>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">04</p><h2>Results &amp; future improvements</h2></header>
+      <div class="cs-body prose">
+        <p>The prototype demonstrated LiDAR-based indoor mapping and ROS 2 processing on a four-wheel mobile platform. During testing, the rover was operated in a controlled indoor arena, and the generated occupancy grid captured the approximate layout and boundaries of the environment.</p>
+        <p>Potential future work includes more reliable autonomous route execution, higher-quality mapping in complex indoor environments, and fully autonomous exploration during the initial mapping stage. Better integration of sensor and motion data could further support navigation.</p>
+        <div class="fig-grid"><figure class="figure"><img src="../images/autonomous-indoor-mapping-rover/image-12-Picsart-AiImageEnhancer.png" alt="Occupancy-grid map" width="398" height="582" loading="lazy" decoding="async"><figcaption>Figure 4. Occupancy-grid map generated during indoor SLAM testing.</figcaption></figure><figure class="figure"><img src="../images/autonomous-indoor-mapping-rover/image-13-Picsart-AiImageEnhancer.png" alt="Indoor test arena" width="424" height="590" loading="lazy" decoding="async"><figcaption>Figure 5. Indoor test arena used during mapping and mobility tests.</figcaption></figure></div>
+        <figure class="figure"><video src="../images/autonomous-indoor-mapping-rover/IndoorRover.mp4" controls preload="metadata" playsinline aria-label="Video"></video><figcaption>Rover test run</figcaption></figure>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">05</p><h2>Project takeaway</h2></header>
+      <div class="cs-body prose">
+        <aside class="callout"><p class="callout__label">Integrating perception, planning and hardware into one robotic platform.</p><p>The rover brought together embedded computing, sensing, ROS 2, and mobile robotics. The work illustrates the importance of reliable software integration and careful testing when developing an indoor mapping platform.</p></aside>
+      </div>
+    </section>
+  </article>
+
+  <nav class="wrap pager" aria-label="More projects">
+    <a href="../multitasking-embedded-system/"><span class="mono faint">← PREVIOUS</span><strong>Multitasking Embedded System</strong></a>
+    <a href="../channel-precision-data-acquisition-system/"><span class="mono faint">NEXT →</span><strong>8-Channel DAQ System</strong></a>
+  </nav>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap mono">
+    <span>© 2026 Kamran Agayev. All rights reserved.</span>
+  </div>
+</footer>
+</body>
+</html>

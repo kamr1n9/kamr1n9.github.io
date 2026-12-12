@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lateral Rapid Diagnostic Machine – Kamran Agayev</title>
+  <meta name="description" content="A portable, automated platform for reading lateral-flow diagnostic tests — controlled LED illumination, image acquisition, mechanical positioning, and a…">
+  <link rel="canonical" href="https://kamranaghayev.co/lateral-rapid-diagnostic-machine/">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://kamranaghayev.co/lateral-rapid-diagnostic-machine/">
+  <meta property="og:title" content="Lateral Rapid Diagnostic Machine – Kamran Agayev">
+  <meta property="og:description" content="A portable, automated platform for reading lateral-flow diagnostic tests — controlled LED illumination, image acquisition, mechanical positioning, and a…">
+  <meta property="og:image" content="https://kamranaghayev.co/images/projects/lateral-rapid-diagnostic-machine.jpg">
+  <meta property="og:image:width" content="960">
+  <meta property="og:image:height" content="600">
+  <meta property="og:image:alt" content="Lateral Rapid Diagnostic Machine – Kamran Agayev">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../" aria-label="Kamran Agayev – home"><span class="brand__mark" aria-hidden="true">KA</span>Kamran Agayev</a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="../#about">About</a>
+      <a href="../#skills">Skills</a>
+      <a href="../#projects">Projects</a>
+      <a href="../#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap page-head page-head--split">
+    <div class="page-head__text">
+      <a class="back mono" href="../#projects">← All projects</a>
+      <p class="mono accent">SENIOR CAPSTONE · EMBEDDED HARDWARE</p>
+      <h1>Lateral Rapid Diagnostic Machine</h1>
+      <p class="lead">A portable, automated platform for reading lateral-flow diagnostic tests — controlled LED illumination, image acquisition, mechanical positioning, and a Raspberry Pi running machine-learning classification, built as a full multidisciplinary system.</p>
+      <ul class="chips"><li>Custom PCB</li><li>Boost Converter</li><li>Raspberry Pi 4</li><li>MOSFET LED Driver</li><li>MATLAB Analysis</li></ul>
+    </div>
+    <div class="page-head__media">
+      <figure class="figure figure--hero"><img src="../images/lateral-rapid-diagnostic-machine/TestPhase.jpg" alt="Assembled L.R.D.M. — test phase" width="642" height="499" decoding="async"><figcaption>Assembled L.R.D.M. — test phase.</figcaption></figure>
+    </div>
+  </div>
+
+  <article class="wrap cs">
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">01</p><h2>Overview</h2></header>
+      <div class="cs-body prose">
+        <p>A team project combining LED illumination, imaging, mechanical positioning, Raspberry Pi processing, and ML-based classification into one diagnostic instrument.</p>
+        <p>My responsibility was the electronic hardware end to end: custom PCB development, power conversion, Raspberry Pi interfacing, hardware validation, system integration, and the specific software functions needed to drive the hardware.</p>
+        <ul class="chips"><li>Custom PCB Design</li><li>Power Electronics</li><li>Pi Interfacing</li><li>Bring-Up &amp; Validation</li><li>Embedded Control</li></ul>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">02</p><h2>Why this project</h2></header>
+      <div class="cs-body prose">
+        <p>I wanted electronics that had to operate as part of a complete multidisciplinary system, not as an isolated circuit — the PCB needed to work together with the Raspberry Pi, camera, illumination, mechanical components, power supplies, and software, so electrical, imaging, and mechanical constraints all shaped the final design.</p>
+        <ol class="steps" style="--cols: 6"><li><span class="mono">01</span>Requirements</li><li><span class="mono">02</span>PCB design</li><li><span class="mono">03</span>Fabrication</li><li><span class="mono">04</span>Bring-up</li><li><span class="mono">05</span>Integration</li><li><span class="mono">06</span>Validation</li></ol>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">03</p><h2>System architecture</h2></header>
+      <div class="cs-body prose">
+        <p>A Raspberry Pi 4 is the central processing platform, interfacing the camera, touchscreen, mechanical positioning system, image-processing software, and the custom PCB, which sits between the Pi and the LED illumination system and also handles user-input control.</p>
+        <div class="box"><p class="box__label">Key electrical interfaces</p><ul><li>5 V supply → Custom PCB → 24 V LED supply</li><li>Raspberry Pi → Control signal → PCB → LED system</li><li>Push button → PCB → Raspberry Pi GPIO → Camera capture</li></ul></div>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">04</p><h2>Custom PCB design</h2></header>
+      <div class="cs-body prose">
+        <p>The board is the primary electrical interface between the Raspberry Pi and the illumination hardware. Powering the LED strip meant stepping roughly 5 V up to ~24 V, so a dedicated DC–DC boost-converter stage sits directly on the PCB, alongside a MOSFET switching stage that lets a low-power GPIO signal control the higher-power LED load with PWM for adjustable illumination intensity during image capture.</p>
+        <div class="fig-grid"><figure class="figure"><img src="../images/lateral-rapid-diagnostic-machine/5DF44240-E33A-4370-BA11-C9C001C713C7-1.jpg" alt="Fabricated PCB photo" width="1319" height="1009" loading="lazy" decoding="async"><figcaption>Fabricated PCB photo.</figcaption></figure><figure class="figure"><img src="../images/lateral-rapid-diagnostic-machine/8E3B5761-6DE8-4D88-B547-C60935361520-1.jpg" alt="PCB schematic" width="1320" height="1504" loading="lazy" decoding="async"><figcaption>PCB schematic.</figcaption></figure></div>
+        <ul><li>5 V system power input</li><li>~24 V boost-converter output</li><li>MOSFET-based LED switching with PWM intensity control</li><li>Raspberry Pi GPIO interface</li><li>Camera-trigger push-button interface</li><li>Dedicated test points for debugging and measurement</li><li>Power and signal distribution</li></ul>
+        <aside class="callout"><p class="callout__label">DESIGN NOTE</p><p>The board was designed around the requirements of the whole system, not as an isolated circuit — power needs, Raspberry Pi GPIO levels, illumination behavior, camera operation, debugging access, and mechanical integration all shaped the final layout.</p></aside>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">05</p><h2>Hardware–software integration</h2></header>
+      <div class="cs-body prose">
+        <p>After fabrication, bring-up covered verifying power and ground connections, applying a controlled input voltage, measuring the boost-converter output, testing the control interfaces, and confirming operation under the actual LED load.</p>
+        <div class="box"><p class="box__label">My software contribution focused on two hardware-interfacing functions:</p><ul><li><strong>Encoder processing</strong> — reading and processing encoder signals on the Raspberry Pi so position feedback could feed the larger system.</li><li><strong>Push-button camera trigger</strong> — Push button → Custom PCB → Raspberry Pi GPIO → Camera capture.</li></ul></div>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">06</p><h2>Validation &amp; results</h2></header>
+      <div class="cs-body prose">
+        <p>The boost converter was tested across multiple input-voltage and load conditions using a bench power supply and digital multimeter, measuring input/output voltage and current at each operating point, then analyzed in MATLAB using η = (V<sub>out</sub>I<sub>out</sub> / V<sub>in</sub>I<sub>in</sub>) × 100%.</p>
+        <div class="stats"><div class="stat"><strong>78.9%</strong><span>Peak boost-converter efficiency<small>within tested operating range</small></span></div><div class="stat"><strong>~24V</strong><span>Boost output<small>from a 5V system supply</small></span></div><div class="stat"><strong>6</strong><span>Development stages<small>requirements → validation</small></span></div></div>
+        <figure class="figure"><img src="../images/lateral-rapid-diagnostic-machine/E70188A3-DE37-4991-B55A-F8B7B39F3E98-1.jpg" alt="Boost-converter efficiency versus load chart" width="1319" height="706" loading="lazy" decoding="async"><figcaption>Boost-converter efficiency vs. load.</figcaption></figure>
+        <aside class="callout"><p>The finished system integrated the custom electronics with the Raspberry Pi, LED illumination, camera workflow, and mechanical hardware successfully — reinforcing how much the complete hardware-development cycle depends on designing electronics with the whole system's requirements in mind, not just the circuit in isolation.</p></aside>
+        <!-- Link fehlt noch: echte Adresse statt # eintragen -->
+        <p class="link-row"><a class="btn" href="#">View on GitHub</a></p>
+      </div>
+    </section>
+  </article>
+
+  <nav class="wrap pager" aria-label="More projects">
+    <a href="../redundant-flight-controller/"><span class="mono faint">← PREVIOUS</span><strong>Redundant Flight Controller Hardware</strong></a>
+    <a href="../fixed-wing-drone/"><span class="mono faint">NEXT →</span><strong>MQ-9 Fixed Wing Drone</strong></a>
+  </nav>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap mono">
+    <span>© 2026 Kamran Agayev. All rights reserved.</span>
+  </div>
+</footer>
+</body>
+</html>

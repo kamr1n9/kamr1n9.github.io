@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>8-Channel Precision Data Acquisition System – Kamran Agayev</title>
+  <meta name="description" content="A custom 8-channel data acquisition system for measuring and digitizing analog sensor signals — schematic and PCB layout complete, board currently in…">
+  <link rel="canonical" href="https://kamranaghayev.co/channel-precision-data-acquisition-system/">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://kamranaghayev.co/channel-precision-data-acquisition-system/">
+  <meta property="og:title" content="8-Channel Precision Data Acquisition System – Kamran Agayev">
+  <meta property="og:description" content="A custom 8-channel data acquisition system for measuring and digitizing analog sensor signals — schematic and PCB layout complete, board currently in…">
+  <meta property="og:image" content="https://kamranaghayev.co/images/projects/channel-precision-data-acquisition-system.jpg">
+  <meta property="og:image:width" content="960">
+  <meta property="og:image:height" content="600">
+  <meta property="og:image:alt" content="8-Channel Precision Data Acquisition System – Kamran Agayev">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../" aria-label="Kamran Agayev – home"><span class="brand__mark" aria-hidden="true">KA</span>Kamran Agayev</a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="../#about">About</a>
+      <a href="../#skills">Skills</a>
+      <a href="../#projects">Projects</a>
+      <a href="../#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap page-head page-head--split">
+    <div class="page-head__text">
+      <a class="back mono" href="../#projects">← All projects</a>
+      <p class="mono accent">ONGOING · DATA ACQUISITION</p>
+      <h1>8-Channel Precision Data Acquisition System</h1>
+      <p class="lead">A custom 8-channel data acquisition system for measuring and digitizing analog sensor signals — schematic and PCB layout complete, board currently in fabrication.</p>
+      <ul class="chips"><li>TI ADS131M08 24-bit ADC</li><li>STM32F303</li><li>Analog Front End</li><li>LTspice</li><li>Mixed-Signal PCB</li></ul>
+    </div>
+    <div class="page-head__media">
+      <figure class="figure figure--hero"><img src="../images/channel-precision-data-acquisition-system/image3.png" alt="3D visualization of the DAQ board" width="926" height="740" decoding="async"><figcaption>3D visualization of the custom-designed data acquisition board, showing component arrangement, connectors, and overall board architecture.</figcaption></figure>
+    </div>
+  </div>
+
+  <article class="wrap cs">
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">01</p><h2>Project overview</h2></header>
+      <div class="cs-body prose">
+        <p>This project focuses on the design and development of a custom 8-channel data acquisition (DAQ) system for measuring and digitizing analog sensor signals.</p>
+        <p>The hardware integrates a 24-bit Texas Instruments ADS131M08 simultaneous-sampling ADC with an STM32F303 microcontroller, dedicated analog signal conditioning circuits, and separate analog and digital power supplies.</p>
+        <p>The system features four 3.3 V sensor inputs, two 0–10 V analog inputs, and two differential inputs, along with USB, SPI, I²C, UART, and CAN interfaces.</p>
+        <p>The schematic design and PCB layout have been completed, and the board is currently in fabrication. Firmware development and hardware validation are planned for the next stage.</p>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">02</p><h2>System architecture</h2></header>
+      <div class="cs-body prose">
+        <figure class="figure"><img src="../images/channel-precision-data-acquisition-system/image4.png" alt="System architecture block diagram" width="1252" height="652" loading="lazy" decoding="async"></figure>
+        <p>The system consists of three main stages: analog signal conditioning, analog-to-digital conversion, and microcontroller-based data acquisition. Incoming sensor signals are conditioned through protection circuits, voltage dividers, RC filters, and operational amplifiers before being sampled by the ADS131M08. An STM32F303 microcontroller interfaces with the ADC through SPI and provides connectivity through USB, CAN, UART, I²C, and SPI.</p>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">03</p><h2>Hardware design</h2></header>
+      <div class="cs-body prose">
+        <h3>Analog signal conditioning</h3>
+        <p>The analog frontend was designed to support multiple input types, including low-voltage sensor outputs, 0–10 V analog signals, and differential inputs. Each channel type uses a dedicated conditioning stage to prepare the signal for accurate conversion by the ADS131M08.</p>
+        <p>For the 3.3 V sensor channels, the frontend includes input protection, attenuation, RC filtering, and MCP6072 buffer stages. The 0–10 V channels use voltage dividers and filtering to scale higher input levels to a range compatible with the ADC. Differential channels are conditioned through a symmetric RC network to preserve signal balance while reducing high-frequency noise.</p>
+        <p>I used LTspice to simulate and evaluate the analog input circuitry before hardware testing. The simulations covered voltage scaling, frequency response, and transient behavior.</p>
+        <figure class="figure"><img src="../images/channel-precision-data-acquisition-system/image8-1.png" alt="Image" width="1122" height="543" loading="lazy" decoding="async"></figure>
+        <h3>Circuit simulation</h3>
+        <p>I used LTspice to evaluate the voltage scaling, frequency response, and transient behavior of the analog input circuitry.</p>
+        <p>During the AC analysis, I examined both the magnitude response (dB) and phase shift (degrees) across different frequencies. At low frequencies, the circuit showed a gain of approximately −9.54 dB due to the voltage divider. At the cutoff frequency of approximately 208 Hz, the gain decreased to −12.55 dB, representing an additional 3 dB attenuation, while the phase shift reached −45°. At higher frequencies, the attenuation increased and the phase approached −90°, confirming the expected behavior of a first-order RC low-pass filter.</p>
+        <p>I also simulated the MCP6072 voltage follower, verifying that its output closely follows the filtered input signal under the simulated conditions.</p>
+        <div class="fig-grid fig-grid--stack"><figure class="figure"><img src="../images/channel-precision-data-acquisition-system/image5.png" alt="LTspice simulation of the analog input circuit" width="1600" height="710" loading="lazy" decoding="async"></figure><figure class="figure"><img src="../images/channel-precision-data-acquisition-system/image8.png" alt="AI4 to AI5 0-10 V input scaling and filtering" width="1122" height="543" loading="lazy" decoding="async"><figcaption>AI4 – AI5 0–10 V Input Scaling and Filtering</figcaption></figure></div>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">04</p><h2>Data conversion &amp; control</h2></header>
+      <div class="cs-body prose">
+        <p>The system integrates a Texas Instruments ADS131M08 24-bit ADC capable of simultaneously sampling eight analog channels. An external 6.192 MHz oscillator provides the ADC clock, while an STM32F303 microcontroller serves as the central controller.</p>
+        <p>The ADC and microcontroller are connected through SPI, with dedicated data-ready and synchronization signals for acquisition control. The STM32 also provides hardware interfaces for USB, CAN, UART, and I²C communication, supporting future firmware-based data processing and transmission.</p>
+        <div class="fig-grid fig-grid--stack"><figure class="figure"><img src="../images/channel-precision-data-acquisition-system/image7.png" alt="8-channel 24-bit ADC circuit" width="1195" height="522" loading="lazy" decoding="async"><figcaption>8-Channel 24-bit ADC Circuit — ADC integration, clocking, and SPI interface</figcaption></figure><figure class="figure"><img src="../images/channel-precision-data-acquisition-system/image2.png" alt="STM32F303 microcontroller circuit" width="846" height="663" loading="lazy" decoding="async"><figcaption>Microcontroller Circuit — STM32F303 with communication, clock, and debugging connections</figcaption></figure></div>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">05</p><h2>Power &amp; connectivity</h2></header>
+      <div class="cs-body prose">
+        <p>The board features a USB-C power input with integrated overcurrent and transient voltage protection. Two dedicated MIC5219 linear regulators provide separate 3.3 V supplies for the analog and digital circuitry, with additional ferrite-bead filtering for the analog and external sensor supply rails.</p>
+        <p>For communication and system expansion, the hardware incorporates USB, CAN, UART, I²C, and SPI interfaces, along with SWD for programming and debugging the STM32 microcontroller.</p>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">06</p><h2>PCB design &amp; layout</h2></header>
+      <div class="cs-body prose">
+        <p>Following the schematic design, I developed the PCB layout for the 8-channel data acquisition system, integrating the analog signal conditioning circuits, ADS131M08 ADC, STM32F303 microcontroller, power regulation, and communication interfaces onto a single board.</p>
+        <p>The layout process involved component placement, signal routing, and power distribution, with particular attention to the integration of sensitive analog circuitry alongside digital components. The PCB design has been completed and submitted for fabrication, with hardware assembly and validation planned for the next development stage.</p>
+        <figure class="figure"><img src="../images/channel-precision-data-acquisition-system/image1.png" alt="PCB layout of the DAQ board" width="756" height="756" loading="lazy" decoding="async"><figcaption>PCB layout highlighting component placement, signal routing, and interconnections across the mixed-signal circuitry.</figcaption></figure>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">07</p><h2>Development status &amp; next steps</h2></header>
+      <div class="cs-body prose">
+        <p>The schematic and PCB design are complete, and the board is currently being manufactured. In the meantime, I’m working on the firmware to handle ADC communication and data acquisition using the STM32.</p>
+        <p>Once the board arrives, I plan to assemble it, test the hardware, and make sure everything works as intended. After that, I’ll focus on evaluating the system’s measurement accuracy, noise, and overall performance.</p>
+        <p class="link-row"><a class="btn" href="https://github.com/kamr1n9/8-Channel-Mixed-Signal-Precision-DAQ-Board" target="_blank" rel="noopener">View on GitHub</a></p>
+      </div>
+    </section>
+  </article>
+
+  <nav class="wrap pager" aria-label="More projects">
+    <a href="../autonomous-indoor-mapping-rover/"><span class="mono faint">← PREVIOUS</span><strong>Indoor Mapping Rover</strong></a>
+    <a href="../redundant-flight-controller/"><span class="mono faint">NEXT →</span><strong>Redundant Flight Controller Hardware</strong></a>
+  </nav>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap mono">
+    <span>© 2026 Kamran Agayev. All rights reserved.</span>
+  </div>
+</footer>
+</body>
+</html>

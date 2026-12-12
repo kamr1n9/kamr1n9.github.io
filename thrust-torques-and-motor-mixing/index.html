@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Thrust, Torques, and Motor Mixing – Kamran Agayev</title>
+  <meta name="description" content="The controllers developed in the previous section do not directly command the four motors individually.">
+  <link rel="canonical" href="https://kamranaghayev.co/thrust-torques-and-motor-mixing/">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://kamranaghayev.co/thrust-torques-and-motor-mixing/">
+  <meta property="og:title" content="Thrust, Torques, and Motor Mixing – Kamran Agayev">
+  <meta property="og:description" content="The controllers developed in the previous section do not directly command the four motors individually.">
+  <meta property="og:image" content="https://kamranaghayev.co/images/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Thrust, Torques, and Motor Mixing – Kamran Agayev">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../" aria-label="Kamran Agayev – home"><span class="brand__mark" aria-hidden="true">KA</span>Kamran Agayev</a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="../#about">About</a>
+      <a href="../#skills">Skills</a>
+      <a href="../#projects">Projects</a>
+      <a href="../#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap page-head">
+    <a class="back mono" href="../expository-webpage/">← Guide contents</a>
+    <p class="mono accent">AEROSTABILIZE THEORY · PART 4 OF 9</p>
+    <h1>Thrust, Torques, and Motor Mixing</h1>
+    <p class="lead">The controllers developed in the previous section do not directly command the four motors individually.</p>
+  </div>
+
+  <article class="wrap cs">
+    <section class="cs-section cs-section--intro">
+      <div class="cs-body prose">
+        <p>Instead, they produce four desired control quantities:</p>
+        <div class="eq">$$\mathbf{u} = \begin{bmatrix} T \\ \tau_\phi \\ \tau_\theta \\ \tau_\psi \end{bmatrix},$$</div>
+        <p>where</p>
+        <div class="eq">$$T$$</div>
+        <p>is the desired total thrust and</p>
+        <div class="eq">$$\tau_\phi,\; \tau_\theta,\; \tau_\psi$$</div>
+        <p>are the desired roll, pitch, and yaw torques.</p>
+        <p>The motor mixer converts these four commands into the individual thrust values required from the four motors.</p>
+        <p>In simple terms,</p>
+        <div class="eq">$$T,\; \tau_\phi,\; \tau_\theta,\; \tau_\psi \rightarrow \text{Motor Mixer} \rightarrow T_1,\; T_2,\; T_3,\; T_4$$</div>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">01</p><h2>Motor configuration</h2></header>
+      <div class="cs-body prose">
+        <p>AeroStabilize uses a plus-shaped motor configuration:</p>
+        <figure class="figure"><img src="../images/thrust-torques-and-motor-mixing/fig-1.png" alt="Quadcopter plus configuration, top view, with Motor 1 at the front, Motor 2 on the right, Motor 3 at the rear and Motor 4 on the left" loading="lazy"><figcaption>Figure 4: Top-View of Quadcopter with M1-4</figcaption></figure>
+        <p>Motor 1 is located at the front of the vehicle, Motor 2 on the right, Motor 3 at the rear, and Motor 4 on the left.</p>
+        <p>Each motor produces an individual thrust</p>
+        <div class="eq">$$T_1,\; T_2,\; T_3,\; T_4.$$</div>
+        <p>By increasing or decreasing these thrust values relative to one another, the quadcopter can produce total thrust as well as roll, pitch, and yaw torques.</p>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">02</p><h2>Total thrust</h2></header>
+      <div class="cs-body prose">
+        <p>The total thrust is simply the sum of the four individual motor thrusts:</p>
+        <div class="eq">$$T = T_1 + T_2 + T_3 + T_4.$$</div>
+        <p>If all four motors produce the same thrust,</p>
+        <div class="eq">$$T_1 = T_2 = T_3 = T_4,$$</div>
+        <p>then no roll or pitch torque is generated.</p>
+        <p>For hover, AeroStabilize requires</p>
+        <div class="eq">$$T = mg.$$</div>
+        <p>Using the nominal mass,</p>
+        <div class="eq">$$T = 1.5 \times 9.81 = 14.715\ \text{N}.$$</div>
+        <p>If this thrust is distributed equally among all four motors,</p>
+        <div class="eq">$$T_i = \frac{14.715}{4} \approx 3.679\ \text{N}.$$</div>
+        <p>Therefore, an ideal hover condition requires approximately</p>
+        <div class="eq">$$\boxed{T_1 = T_2 = T_3 = T_4 \approx 3.679\ \text{N}}$$</div>
+        <p>in the nominal model.</p>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">03</p><h2>Generating roll torque</h2></header>
+      <div class="cs-body prose">
+        <p>Roll motion is produced mainly by creating a thrust difference between Motor 2 and Motor 4.</p>
+        <p>The AeroStabilize mixer uses</p>
+        <div class="eq">$$\tau_\phi = L T_2 - L T_4.$$</div>
+        <p>Equivalently,</p>
+        <div class="eq">$$\tau_\phi = L(T_2 - T_4).$$</div>
+        <p>Here,</p>
+        <div class="eq">$$L = 0.225\ \text{m}$$</div>
+        <p>is the distance between the vehicle center and the motor. The physical idea is the same as using a lever.</p>
+        <p>A motor produces a force at some distance from the center of mass. That force therefore creates a torque.</p>
+        <p>In simplified form,</p>
+        <div class="eq">$$\tau = LF.$$</div>
+        <p>For a positive roll torque,</p>
+        <div class="eq">$$T_2 &gt; T_4.$$</div>
+        <p>Motor 2 produces more thrust than Motor 4, creating a net rotational moment about the roll axis.</p>
+        <p>For a negative roll torque, the opposite occurs:</p>
+        <div class="eq">$$T_4 &gt; T_2.$$</div>
+        <p>In simple terms,</p>
+        <div class="eq">$$\text{Motor 2 vs. Motor 4 thrust difference} \rightarrow \text{Roll torque}$$</div>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">04</p><h2>Generating pitch torque</h2></header>
+      <div class="cs-body prose">
+        <p>Pitch motion is produced by creating a thrust difference between Motor 1 and Motor 3.</p>
+        <p>In the AeroStabilize convention,</p>
+        <div class="eq">$$\tau_\theta = -L T_1 + L T_3.$$</div>
+        <p>Therefore,</p>
+        <div class="eq">$$\tau_\theta = L(T_3 - T_1).$$</div>
+        <p>For a positive pitch torque,</p>
+        <div class="eq">$$T_3 &gt; T_1.$$</div>
+        <p>The rear motor therefore produces more thrust than the front motor.</p>
+        <p>For a negative pitch torque,</p>
+        <div class="eq">$$T_1 &gt; T_3.$$</div>
+        <p>In simple terms,</p>
+        <div class="eq">$$\text{Motor 1 vs. Motor 3 thrust difference} \rightarrow \text{Pitch torque}$$</div>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">05</p><h2>Generating yaw torque</h2></header>
+      <div class="cs-body prose">
+        <p>Yaw is different from roll and pitch.</p>
+        <p>Roll and pitch are generated because the motors apply thrust at a distance from the center of mass.</p>
+        <p>Yaw instead comes from the reaction torques associated with the rotating propellers.</p>
+        <p>AeroStabilize models the total yaw torque as</p>
+        <div class="eq">$$\tau_\psi = k_{yaw}T_1 - k_{yaw}T_2 + k_{yaw}T_3 - k_{yaw}T_4.$$</div>
+        <p>This can be written as</p>
+        <div class="eq">$$\tau_\psi = k_{yaw}\left(T_1 - T_2 + T_3 - T_4\right).$$</div>
+        <p>The coefficient</p>
+        <div class="eq">$$k_{yaw} = 0.02$$</div>
+        <p>describes how motor thrust contributes to yaw reaction torque in the model.</p>
+        <p>The alternating signs represent two motor groups that produce yaw reaction torques in opposite directions.</p>
+        <p>Therefore, increasing one motor group while decreasing the other produces a net yaw torque while approximately preserving the total thrust.</p>
+        <p>In simple terms,</p>
+        <div class="eq">$$\text{Difference between opposite reaction-torque groups} \rightarrow \text{Yaw rotation}$$</div>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">06</p><h2>The mixing matrix</h2></header>
+      <div class="cs-body prose">
+        <p>All four relationships can be written compactly using a matrix.</p>
+        <p>AeroStabilize defines</p>
+        <div class="eq">$$\begin{bmatrix} T \\ \tau_\phi \\ \tau_\theta \\ \tau_\psi \end{bmatrix} = \begin{bmatrix} 1 &amp; 1 &amp; 1 &amp; 1 \\ 0 &amp; L &amp; 0 &amp; -L \\ -L &amp; 0 &amp; L &amp; 0 \\ k_{yaw} &amp; -k_{yaw} &amp; k_{yaw} &amp; -k_{yaw} \end{bmatrix} \begin{bmatrix} T_1 \\ T_2 \\ T_3 \\ T_4 \end{bmatrix}.$$</div>
+        <p>Define the mixing matrix as</p>
+        <div class="eq">$$M = \begin{bmatrix} 1 &amp; 1 &amp; 1 &amp; 1 \\ 0 &amp; L &amp; 0 &amp; -L \\ -L &amp; 0 &amp; L &amp; 0 \\ k_{yaw} &amp; -k_{yaw} &amp; k_{yaw} &amp; -k_{yaw} \end{bmatrix}.$$</div>
+        <p>Then the complete relationship becomes</p>
+        <div class="eq">$$\mathbf{u} = M\,\mathbf{T}_m,$$</div>
+        <p>where</p>
+        <div class="eq">$$\mathbf{T}_m = \begin{bmatrix} T_1 \\ T_2 \\ T_3 \\ T_4 \end{bmatrix}.$$</div>
+        <p>The controller already knows the desired value of</p>
+        <div class="eq">$$\mathbf{u} = \begin{bmatrix} T \\ \tau_\phi \\ \tau_\theta \\ \tau_\psi \end{bmatrix}.$$</div>
+        <p>The problem is therefore to determine the individual motor thrusts.</p>
+        <p>Solving the equation gives</p>
+        <div class="eq">$$\mathbf{T}_m = M^{-1}\mathbf{u}.$$</div>
+        <p>In MATLAB, AeroStabilize performs this calculation using</p>
+        <div class="eq">$$\texttt{motor\_thrusts = M \textbackslash{} control}$$</div>
+        <p>rather than explicitly calculating the matrix inverse.</p>
+        <p>The result is</p>
+        <div class="eq">$$\mathbf{T}_m = \begin{bmatrix} T_1 \\ T_2 \\ T_3 \\ T_4 \end{bmatrix}.$$</div>
+        <p>In simple terms,</p>
+        <div class="eq">$$\begin{bmatrix} T \\ \tau_\phi \\ \tau_\theta \\ \tau_\psi \end{bmatrix} \rightarrow M^{-1} \rightarrow \begin{bmatrix} T_1 \\ T_2 \\ T_3 \\ T_4 \end{bmatrix}$$</div>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">07</p><h2>Why motor mixing is necessary</h2></header>
+      <div class="cs-body prose">
+        <p>The controller reasons in terms of physical quantities:</p>
+        <div class="eq">$$T,\; \tau_\phi,\; \tau_\theta,\; \tau_\psi.$$</div>
+        <p>Individual motors, however, cannot directly receive a command such as “produce a roll torque.”</p>
+        <p>Each motor can only change its own thrust.</p>
+        <p>The motor mixer therefore acts as the connection between the controller and the four actuators.</p>
+        <p>For example, a roll command does not require all motors to increase equally.</p>
+        <p>Instead, one side of the vehicle must generate more thrust while the opposite side generates less.</p>
+        <p>Similarly, pitch requires a front-to-rear thrust difference, while yaw requires a difference between the two reaction-torque motor groups.</p>
+        <p>The mixer calculates these combinations automatically.</p>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">08</p><h2>Basic mixer validation</h2></header>
+      <div class="cs-body prose">
+        <p>AeroStabilize includes several simple tests to verify the mixer.</p>
+        <p>The first test applies hover thrust with zero rotational torque:</p>
+        <div class="eq">$$T = mg, \qquad \tau_\phi = \tau_\theta = \tau_\psi = 0.$$</div>
+        <p>The expected result is equal thrust from all four motors.</p>
+        <p>The second test introduces a positive roll torque:</p>
+        <div class="eq">$$\tau_\phi = 0.05\ \text{N m}.$$</div>
+        <p>The mixer must then create a thrust difference between Motor 2 and Motor 4 while maintaining the requested total thrust.</p>
+        <p>A third test introduces a positive pitch torque:</p>
+        <div class="eq">$$\tau_\theta = 0.05\ \text{N m}.$$</div>
+        <p>The mixer must create the corresponding thrust difference between Motor 1 and Motor 3.</p>
+        <p>These simple tests help verify that the signs and motor ordering in the mixing matrix are consistent with the intended vehicle geometry.</p>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">09</p><h2>From controller to motors</h2></header>
+      <div class="cs-body prose">
+        <p>Combining this section with the cascaded controller from the previous section gives the complete control chain:</p>
+        <div class="eq">$$\text{Position Error} \rightarrow \text{Desired Attitude} \rightarrow \text{Torque Commands} \rightarrow \text{Motor Mixer} \rightarrow T_1,\; T_2,\; T_3,\; T_4$$</div>
+        <p>The controller determines what total forces and torques are required.</p>
+        <p>The mixer determines how the four motors must work together to produce them.</p>
+        <aside class="callout"><p class="callout__label">Engineering Takeaway</p><p>A quadcopter controls its motion by changing the relative thrust produced by its four motors.</p><p>Equal motor thrust primarily changes the total vertical force, while differences between specific motors create roll and pitch moments.</p><p>Yaw is produced through the opposing reaction torques of the propeller groups.</p><p>AeroStabilize combines these relationships in a 4 × 4 mixing matrix. The mixer converts the desired total thrust and body torques into four individual motor thrust commands:</p><div class="eq">$$T,\; \tau_\phi,\; \tau_\theta,\; \tau_\psi \rightarrow T_1,\; T_2,\; T_3,\; T_4$$</div><p>This control-allocation step connects the high-level controller outputs to the individual actuators of the quadcopter.</p></aside>
+      </div>
+    </section>
+  </article>
+
+  <nav class="wrap pager" aria-label="More articles">
+    <a href="../from-position-error-to-desired-attitude-cascaded-control/"><span class="mono faint">← PREVIOUS</span><strong>From Position Error to Desired Attitude — Cascaded Control</strong></a>
+    <a href="../feedforward-vs-feedback/"><span class="mono faint">NEXT →</span><strong>Feedforward vs Feedback</strong></a>
+  </nav>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap mono">
+    <span>© 2026 Kamran Agayev. All rights reserved.</span>
+  </div>
+</footer>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.getElementById('main'),{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)',display:false}]})"></script>
+</body>
+</html>

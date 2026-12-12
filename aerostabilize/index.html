@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AeroStabilize – Kamran Agayev</title>
+  <meta name="description" content="Nonlinear 6-DOF quadcopter flight control, trajectory tracking, and robustness analysis — comparing classical and optimal control architectures under wind…">
+  <link rel="canonical" href="https://kamranaghayev.co/aerostabilize/">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://kamranaghayev.co/aerostabilize/">
+  <meta property="og:title" content="AeroStabilize – Kamran Agayev">
+  <meta property="og:description" content="Nonlinear 6-DOF quadcopter flight control, trajectory tracking, and robustness analysis — comparing classical and optimal control architectures under wind…">
+  <meta property="og:image" content="https://kamranaghayev.co/images/projects/aerostabilize.jpg">
+  <meta property="og:image:width" content="960">
+  <meta property="og:image:height" content="540">
+  <meta property="og:image:alt" content="AeroStabilize – Kamran Agayev">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../" aria-label="Kamran Agayev – home"><span class="brand__mark" aria-hidden="true">KA</span>Kamran Agayev</a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="../#about">About</a>
+      <a href="../#skills">Skills</a>
+      <a href="../#projects">Projects</a>
+      <a href="../#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap page-head page-head--split">
+    <div class="page-head__text">
+      <a class="back mono" href="../#projects">← All projects</a>
+      <p class="mono accent">CONTROL THEORY · MATLAB</p>
+      <h1>AeroStabilize</h1>
+      <p class="lead">Nonlinear 6-DOF quadcopter flight control, trajectory tracking, and robustness analysis — comparing classical and optimal control architectures under wind, payload change, actuator limits, and randomized plant uncertainty.</p>
+      <ul class="chips"><li>6-DOF Nonlinear Dynamics</li><li>LQR / LQI</li><li>PD + Feedforward</li><li>Monte Carlo</li></ul>
+    </div>
+    <div class="page-head__media">
+      <figure class="figure figure--hero"><video src="../images/aerostabilize/aerostabilize-simulation.mp4" poster="../images/aerostabilize/aerostabilize-simulation.jpg" controls preload="metadata" playsinline aria-label="AeroStabilize robustness mission: LQR vs. LQI simulation"></video></figure>
+    </div>
+  </div>
+
+  <article class="wrap cs">
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">01</p><h2>Project overview</h2></header>
+      <div class="cs-body prose">
+        <p>A MATLAB-based flight-control study on a nonlinear 6-DOF quadcopter model, evaluating trajectory tracking, disturbance rejection, actuator constraints, and robustness under model uncertainty.</p>
+        <p>Three controller architectures run against the identical nonlinear plant: <strong>PD + Feedforward</strong>, <strong>LQR + Feedforward</strong>, and <strong>LQI + Feedforward</strong> — compared on nominal tracking, wind-disturbance rejection, payload changes, and randomized uncertainty scenarios.</p>
+        <p><strong>Why this project.</strong> Quadcopters combine multivariable dynamics, fast feedback, actuator limits, external disturbance, and model uncertainty in one system — a strong testbed for moving past basic controller implementation into quantitative robustness comparison between classical and optimal control.</p>
+        <ul><li>Nonlinear 6-DOF, 12-state rigid-body model</li><li>Cascaded PD position and attitude control</li><li>PID altitude control with anti-windup</li><li>Acceleration feedforward</li><li>Motor allocation with actuator saturation</li><li>LQR full-state feedback</li><li>LQI with integral action in x, y, z</li><li>Wind and payload disturbance models</li><li>Figure-8 robustness mission</li><li>100-run Monte Carlo robustness study</li></ul>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">02</p><h2>Controller performance</h2></header>
+      <div class="cs-body prose">
+        <p>The comparison moves from classical cascaded control toward optimal full-state feedback and integral augmentation — not just on nominal tracking accuracy, but on how each controller responds to persistent disturbance and model mismatch.</p>
+        <div class="stats"><div class="stat"><strong>0.0048 m</strong><span>Nominal helix RMSE<small>LQR + FF</small></span></div><div class="stat"><strong>0.1705 m</strong><span>Robustness mission RMSE<small>LQI + FF</small></span></div><div class="stat"><strong>0.0062 m</strong><span>Final 3D mission error<small>LQI</small></span></div></div>
+        <div class="table-wrap"><table><caption>Robustness mission — LQR + FF vs LQI + FF</caption><thead><tr><th>Test</th><th>LQR + FF</th><th>LQI + FF</th></tr></thead><tbody><tr><td>Overall robustness mission RMSE</td><td>0.4901 m</td><td class="hi">0.1705 m</td></tr><tr><td>Crosswind RMSE</td><td>0.7200 m</td><td class="hi">0.1028 m</td></tr><tr><td>Final 3D error</td><td>0.5423 m</td><td class="hi">0.0062 m</td></tr></tbody></table></div>
+        <aside class="callout"><p class="callout__label">KEY MESSAGE</p><p>LQR delivers strong nominal trajectory tracking, but LQI's added integral position-error states let it reject persistent disturbances and compensate for model mismatch that LQR alone cannot.</p></aside>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">03</p><h2>Final robustness mission</h2></header>
+      <div class="cs-body prose">
+        <p>A nonlinear figure-8 trajectory serves as the main stress test — 40 seconds combining transient wind gusts, a persistent payload change, and a diagonal crosswind in one continuous run.</p>
+        <figure class="figure"><img src="../images/aerostabilize/lqr_vs_lqi_robustness_mission.png" alt="LQR vs LQI robustness mission plot" width="1600" height="883" loading="lazy" decoding="async"><figcaption>LQR vs LQI — robustness mission plot.</figcaption></figure>
+        <ol class="steps" style="--cols: 3"><li><span class="mono">0–8 s</span>Nominal figure-8 trajectory tracking</li><li><span class="mono">8–10 s</span>+5 N gust, X-direction</li><li><span class="mono">14–16 s</span>−4 N gust, Y-direction</li><li><span class="mono">20 s</span>Payload increase: 1.5 kg → 1.8 kg</li><li><span class="mono">26–34 s</span>Diagonal crosswind disturbance</li><li><span class="mono">34–40 s</span>Final disturbance recovery</li></ol>
+        <aside class="callout"><p class="callout__label">RESULT</p><p>LQR tracks the nominal path accurately but retains a persistent altitude offset after the payload increase, since it has no integral term. LQI compensates for the same model mismatch and cuts the final 3D tracking error from 0.5423 m to 0.0062 m.</p></aside>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">04</p><h2>Monte Carlo robustness analysis</h2></header>
+      <div class="cs-body prose">
+        <p>100 randomized nonlinear simulations, each controller facing the exact same randomly generated plant and disturbance conditions for a fair, apples-to-apples comparison.</p>
+        <ul><li>Mass uncertainty: ±20%</li><li>Inertia uncertainty: ±15%</li><li>Horizontal wind magnitude: 0–5 N, random direction</li><li>Identical randomized conditions applied to all three controllers</li></ul>
+        <figure class="figure"><img src="../images/aerostabilize/monte_carlo_boxplot.png" alt="Monte Carlo RMSE boxplot across 100 runs" width="1102" height="719" loading="lazy" decoding="async"><figcaption>Monte Carlo RMSE boxplot — 100 runs.</figcaption></figure>
+        <div class="table-wrap"><table><caption>Monte Carlo results across 100 randomized runs · success = final 3D error &lt; 0.50 m</caption><thead><tr><th>Metric</th><th>PD + FF</th><th>LQR + FF</th><th>LQI + FF</th></tr></thead><tbody><tr><td>Mean RMSE</td><td>1.6160 m</td><td>0.5629 m</td><td class="hi">0.0764 m</td></tr><tr><td>95th percentile</td><td>3.0669 m</td><td>0.9530 m</td><td class="hi">0.1531 m</td></tr><tr><td>Worst case</td><td>3.6650 m</td><td>1.1131 m</td><td class="hi">0.1822 m</td></tr><tr><td>Success rate</td><td>13%</td><td>40%</td><td class="hi">100%</td></tr></tbody></table></div>
+        <aside class="callout"><p class="callout__label">KEY RESULT</p><p>LQI achieves the lowest tracking error across the randomized set — mean RMSE of 0.0764 m and a 100% success rate under the defined final-error criterion. LQR clearly beats classical PD control, but still carries larger steady-state error under persistent disturbance and model uncertainty.</p></aside>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">05</p><h2>What I implemented</h2></header>
+      <div class="cs-body prose">
+        <ul><li>Nonlinear 6-DOF quadcopter rigid-body dynamics</li><li>12-state plant model</li><li>Cascaded PD position and attitude control</li><li>PID altitude control with anti-windup</li><li>Acceleration feedforward</li><li>Motor control allocation and actuator saturation</li><li>LQR full-state feedback</li><li>3-axis LQI integral augmentation</li><li>Wind and payload disturbance models</li><li>Figure-8 robustness mission</li><li>100-run Monte Carlo analysis</li><li>3D MATLAB flight visualization</li></ul>
+        <aside class="callout"><p>Developed as a control-systems and flight-dynamics case study, with the emphasis on controller design, nonlinear simulation, quantitative performance evaluation, and robustness analysis rather than hardware implementation.</p></aside>
+        <!-- Link fehlt noch: echte Adresse statt # eintragen -->
+        <p class="link-row"><a class="btn" href="#">View on GitHub</a><a class="btn" href="#">Technical Report</a></p>
+      </div>
+    </section>
+  </article>
+
+  <nav class="wrap pager" aria-label="More projects">
+    <a href="../smart-weather-station/"><span class="mono faint">← PREVIOUS</span><strong>Smart Weather Station</strong></a>
+    <a href="../multitasking-embedded-system/"><span class="mono faint">NEXT →</span><strong>Multitasking Embedded System</strong></a>
+  </nav>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap mono">
+    <span>© 2026 Kamran Agayev. All rights reserved.</span>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Coordinate Frames and Rotation – Kamran Agayev</title>
+  <meta name="description" content="To describe the motion of a quadcopter correctly, it is necessary to distinguish between two coordinate systems:">
+  <link rel="canonical" href="https://kamranaghayev.co/coordinate-frames-and-rotation-aerostabilize/">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://kamranaghayev.co/coordinate-frames-and-rotation-aerostabilize/">
+  <meta property="og:title" content="Coordinate Frames and Rotation – Kamran Agayev">
+  <meta property="og:description" content="To describe the motion of a quadcopter correctly, it is necessary to distinguish between two coordinate systems:">
+  <meta property="og:image" content="https://kamranaghayev.co/images/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Coordinate Frames and Rotation – Kamran Agayev">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../" aria-label="Kamran Agayev – home"><span class="brand__mark" aria-hidden="true">KA</span>Kamran Agayev</a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="../#about">About</a>
+      <a href="../#skills">Skills</a>
+      <a href="../#projects">Projects</a>
+      <a href="../#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap page-head">
+    <a class="back mono" href="../expository-webpage/">← Guide contents</a>
+    <p class="mono accent">AEROSTABILIZE THEORY · PART 2 OF 9</p>
+    <h1>Coordinate Frames and Rotation</h1>
+    <p class="lead">To describe the motion of a quadcopter correctly, it is necessary to distinguish between two coordinate systems:</p>
+  </div>
+
+  <article class="wrap cs">
+    <section class="cs-section cs-section--intro">
+      <div class="cs-body prose">
+        <ul><li>the world frame,</li><li>the body frame.</li></ul>
+        <p>These frames describe the same physical vehicle from two different points of view.</p>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">01</p><h2>World frame and body frame</h2></header>
+      <div class="cs-body prose">
+        <p>The world frame is fixed in the environment.</p>
+        <p>The position of the quadcopter,</p>
+        <div class="eq">$$\mathbf{p} = \begin{bmatrix} x \\ y \\ z \end{bmatrix},$$</div>
+        <p>is expressed in this frame.</p>
+        <p>For example, if the quadcopter moves through the room, its position changes relative to the world frame, but the world coordinate system itself does not move.</p>
+        <p>The <strong>body frame</strong>, in contrast, is attached directly to the quadcopter.</p>
+        <p>When the vehicle rolls, pitches, or yaws, the body coordinate system rotates together with it.</p>
+        <p>This distinction is important because the motors generate thrust relative to the quadcopter itself rather than relative to the fixed world.</p>
+        <p>The total thrust vector is therefore naturally expressed in the body frame as</p>
+        <div class="eq">$$\mathbf{F}_T^B = \begin{bmatrix} 0 \\ 0 \\ T \end{bmatrix}.$$</div>
+        <p>This means that the total motor thrust acts along the vehicle's body z-axis.</p>
+        <p>If the quadcopter is perfectly level, the body z-axis and the world z-axis point in the same direction.</p>
+        <p>However, when the vehicle tilts, the body frame tilts with it.</p>
+        <p>As a result, the thrust vector also tilts.</p>
+        <p>To determine how this tilted thrust affects motion in the fixed world coordinates, the thrust vector must be transformed from the body frame into the world frame.</p>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">02</p><h2>Describing orientation with Euler angles</h2></header>
+      <div class="cs-body prose">
+        <p>AeroStabilize describes the orientation of the quadcopter using three Euler angles:</p>
+        <div class="eq">$$\phi = \text{roll}, \qquad \theta = \text{pitch}, \qquad \psi = \text{yaw}.$$</div>
+        <p>Roll describes rotation about the body x-axis.</p>
+        <p>Pitch describes rotation about the body y-axis.</p>
+        <p>Yaw describes rotation about the body z-axis.</p>
+        <p>These three angles determine how the body frame is oriented relative to the world frame.</p>
+        <p>Each rotation can be represented mathematically by a rotation matrix.</p>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">03</p><h2>Roll rotation</h2></header>
+      <div class="cs-body prose">
+        <p>A rotation through the roll angle \(\phi\) is represented by</p>
+        <div class="eq">$$R_x(\phi) = \begin{bmatrix} 1 &amp; 0 &amp; 0 \\ 0 &amp; \cos\phi &amp; -\sin\phi \\ 0 &amp; \sin\phi &amp; \cos\phi \end{bmatrix}.$$</div>
+        <p>Because roll is a rotation about the x-axis, the x-component itself is unchanged.</p>
+        <p>The rotation instead changes how the y- and z-components are oriented.</p>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">04</p><h2>Pitch rotation</h2></header>
+      <div class="cs-body prose">
+        <p>A rotation through the pitch angle \(\theta\) is represented by</p>
+        <div class="eq">$$R_y(\theta) = \begin{bmatrix} \cos\theta &amp; 0 &amp; \sin\theta \\ 0 &amp; 1 &amp; 0 \\ -\sin\theta &amp; 0 &amp; \cos\theta \end{bmatrix}.$$</div>
+        <p>Pitch is a rotation about the y-axis.</p>
+        <p>Therefore, the y-component remains unchanged while the x- and z-components are rotated.</p>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">05</p><h2>Yaw rotation</h2></header>
+      <div class="cs-body prose">
+        <p>A rotation through the yaw angle \(\psi\) is represented by</p>
+        <div class="eq">$$R_z(\psi) = \begin{bmatrix} \cos\psi &amp; -\sin\psi &amp; 0 \\ \sin\psi &amp; \cos\psi &amp; 0 \\ 0 &amp; 0 &amp; 1 \end{bmatrix}.$$</div>
+        <p>Yaw is a rotation about the z-axis.</p>
+        <p>The z-component therefore remains unchanged while the x- and y-components rotate.</p>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">06</p><h2>The complete rotation matrix</h2></header>
+      <div class="cs-body prose">
+        <p>The three individual rotations are combined in AeroStabilize as</p>
+        <div class="eq">$$R = R_z(\psi)\,R_y(\theta)\,R_x(\phi).$$</div>
+        <p>This is exactly the rotation convention used in the nonlinear MATLAB model.</p>
+        <p>Because matrix multiplication is applied from right to left, the transformation corresponds to applying roll first, followed by pitch, and finally yaw.</p>
+        <p>The resulting matrix \(R\) describes the complete orientation of the quadcopter.</p>
+        <p>Most importantly for the dynamics model, it transforms a vector expressed in the body frame into the corresponding vector expressed in the world frame:</p>
+        <div class="eq">$$\mathbf{v}^W = R\,\mathbf{v}^B.$$</div>
+        <p>In simple terms,</p>
+        <div class="eq">$$\text{Body-frame vector} \rightarrow \text{multiply by } R \rightarrow \text{World-frame vector}$$</div>
+        <p>Here, \(\mathbf{v}^B\) represents a vector described relative to the quadcopter, while \(\mathbf{v}^W\) represents the same physical vector described relative to the fixed world.</p>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">07</p><h2>Transforming the thrust vector</h2></header>
+      <div class="cs-body prose">
+        <p>The total rotor thrust begins in body coordinates as</p>
+        <div class="eq">$$\mathbf{F}_T^B = \begin{bmatrix} 0 \\ 0 \\ T \end{bmatrix}.$$</div>
+        <p>To use this force in the translational equations of motion, AeroStabilize transforms it into world coordinates:</p>
+        <div class="eq">$$\mathbf{F}_T^W = R\,\mathbf{F}_T^B.$$</div>
+        <p>This equation is one of the most important connections between attitude and translational motion.</p>
+        <p>Consider a level quadcopter.</p>
+        <p>If</p>
+        <div class="eq">$$\phi = \theta = \psi = 0,$$</div>
+        <p>then</p>
+        <div class="eq">$$R = I,$$</div>
+        <p>where \(I\) is the identity matrix.</p>
+        <p>Therefore,</p>
+        <div class="eq">$$\mathbf{F}_T^W = \mathbf{F}_T^B = \begin{bmatrix} 0 \\ 0 \\ T \end{bmatrix}.$$</div>
+        <p>All of the thrust points vertically upward.</p>
+        <p>Now consider a quadcopter that pitches forward.</p>
+        <p>Its body z-axis also tilts forward.</p>
+        <p>After the thrust vector is transformed into world coordinates, it now contains both a vertical component and a horizontal component.</p>
+        <p>The horizontal component accelerates the quadcopter sideways, while the vertical component continues to support the vehicle against gravity.</p>
+        <p>This explains an important property of quadcopter flight:</p>
+        <p><strong><strong>Horizontal acceleration requires the vehicle to tilt.</strong></strong></p>
+        <p>The motors do not need to generate a separate horizontal force. Instead, the controller changes the orientation of the vehicle so that part of the existing thrust vector points in the desired horizontal direction.</p>
+        <p>In simple terms, when the quadcopter is level, the thrust points only upward in the world frame.</p>
+        <p>When the vehicle rolls or pitches, the rotation matrix \(R\) tilts the thrust vector as well, so the thrust gains horizontal components.</p>
+        <p>Those horizontal thrust components are what allow the quadcopter to accelerate sideways.</p>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">08</p><h2>Body angular rates and Euler angle rates</h2></header>
+      <div class="cs-body prose">
+        <p>It is important to distinguish between two different ideas:</p>
+        <ul><li>how fast the quadcopter rotates about its own body axes,</li><li>how fast the roll, pitch, and yaw angles themselves are changing.</li></ul>
+        <p>The body angular rates are</p>
+        <div class="eq">$$\boldsymbol{\omega} = \begin{bmatrix} p \\ q \\ r \end{bmatrix}.$$</div>
+        <p>These quantities answer the question:</p>
+        <p><strong>“How fast is the quadcopter rotating about its own axes?”</strong></p>
+        <p>Here, \(p\) is the rotational rate about the body roll axis, \(q\) is the rotational rate about the body pitch axis, and \(r\) is the rotational rate about the body yaw axis.</p>
+        <p>The Euler angle rates,</p>
+        <div class="eq">$$\dot{\phi},\; \dot{\theta},\; \dot{\psi},$$</div>
+        <p>answer a different question:</p>
+        <p><strong>“How fast are the roll, pitch, and yaw angles changing?”</strong></p>
+        <p>In general,</p>
+        <div class="eq">$$p \neq \dot{\phi}, \qquad q \neq \dot{\theta}, \qquad r \neq \dot{\psi}.$$</div>
+        <p>The reason is that the body axes rotate together with the quadcopter.</p>
+        <p>For example, if the vehicle is already strongly pitched, a rotation about its own body x-axis does not correspond only to a change in the roll Euler angle.</p>
+        <p>Because the body coordinate system has already rotated, a rotation about one body axis can contribute to changes in more than one Euler angle.</p>
+        <p>Therefore, AeroStabilize converts the body angular rates into Euler angle rates using</p>
+        <div class="eq">$$\begin{bmatrix} \dot{\phi} \\ \dot{\theta} \\ \dot{\psi} \end{bmatrix} = E(\phi,\theta) \begin{bmatrix} p \\ q \\ r \end{bmatrix}.$$</div>
+        <p>with</p>
+        <div class="eq">$$E(\phi,\theta) = \begin{bmatrix} 1 &amp; \sin\phi\tan\theta &amp; \cos\phi\tan\theta \\ 0 &amp; \cos\phi &amp; -\sin\phi \\ 0 &amp; \dfrac{\sin\phi}{\cos\theta} &amp; \dfrac{\cos\phi}{\cos\theta} \end{bmatrix}.$$</div>
+        <p>This transformation allows the nonlinear simulation to determine how the Euler angles change over time from the current body angular rates.</p>
+        <p>In simple terms,</p>
+        <div class="eq">$$\text{Body angular rates } (p,q,r) \rightarrow \text{convert with } E(\phi,\theta) \rightarrow \text{Euler angle rates } (\dot{\phi},\dot{\theta},\dot{\psi})$$</div>
+        <p>When the quadcopter is close to level flight and the angles are small, the relationship is approximately</p>
+        <div class="eq">$$p \approx \dot{\phi}, \qquad q \approx \dot{\theta}, \qquad r \approx \dot{\psi}.$$</div>
+        <p>However, the nonlinear AeroStabilize model uses the full transformation rather than assuming that these quantities are always equal.</p>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">09</p><h2>Why coordinate frames matter for control</h2></header>
+      <div class="cs-body prose">
+        <p>Coordinate transformations are not only a mathematical detail. They are fundamental to the control architecture.</p>
+        <p>The position controller reasons about motion in world coordinates.</p>
+        <p>For example, it may determine that the vehicle needs to accelerate in the world x-direction.</p>
+        <p>However, the motors cannot directly command a world-frame horizontal force.</p>
+        <p>They generate thrust along the body z-axis.</p>
+        <p>The controller must therefore produce an attitude that rotates the thrust vector in the required direction.</p>
+        <p>The sequence is conceptually</p>
+        <div class="eq">$$\text{desired position} \rightarrow \text{desired acceleration} \rightarrow \text{desired attitude} \rightarrow \text{rotated thrust vector.}$$</div>
+        <p>This relationship is the foundation of the cascaded control architecture introduced in the next section.</p>
+        <aside class="callout"><p class="callout__label">Engineering Takeaway</p><p>A quadcopter operates simultaneously in two coordinate systems.</p><p>The world frame is used to describe where the vehicle is and where it should move, while the body frame is attached to the vehicle and determines the direction in which the motors generate thrust.</p><p>The rotation matrix \(R = R_zR_yR_x\) connects these two descriptions.</p><p>In AeroStabilize, it transforms the body-frame thrust vector into world coordinates so that the resulting translational acceleration can be calculated.</p><p>This transformation also explains why attitude control and position control cannot be treated independently: changing roll or pitch changes the direction of the thrust vector and therefore changes the translational motion of the quadcopter.</p></aside>
+      </div>
+    </section>
+  </article>
+
+  <nav class="wrap pager" aria-label="More articles">
+    <a href="../quadcopter-dynamics/"><span class="mono faint">← PREVIOUS</span><strong>Quadcopter Dynamics</strong></a>
+    <a href="../from-position-error-to-desired-attitude-cascaded-control/"><span class="mono faint">NEXT →</span><strong>From Position Error to Desired Attitude — Cascaded Control</strong></a>
+  </nav>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap mono">
+    <span>© 2026 Kamran Agayev. All rights reserved.</span>
+  </div>
+</footer>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.getElementById('main'),{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)',display:false}]})"></script>
+</body>
+</html>

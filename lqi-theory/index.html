@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LQI Theory – Kamran Agayev</title>
+  <meta name="description" content="The integral state stores accumulated position error over time:">
+  <link rel="canonical" href="https://kamranaghayev.co/lqi-theory/">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://kamranaghayev.co/lqi-theory/">
+  <meta property="og:title" content="LQI Theory – Kamran Agayev">
+  <meta property="og:description" content="The integral state stores accumulated position error over time:">
+  <meta property="og:image" content="https://kamranaghayev.co/images/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="LQI Theory – Kamran Agayev">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../" aria-label="Kamran Agayev – home"><span class="brand__mark" aria-hidden="true">KA</span>Kamran Agayev</a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="../#about">About</a>
+      <a href="../#skills">Skills</a>
+      <a href="../#projects">Projects</a>
+      <a href="../#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap page-head">
+    <a class="back mono" href="../expository-webpage/">← Guide contents</a>
+    <p class="mono accent">AEROSTABILIZE THEORY · PART 9 OF 9</p>
+    <h1>LQI Theory</h1>
+    <p class="lead">The integral state stores accumulated position error over time:</p>
+  </div>
+
+  <article class="wrap cs">
+    <section class="cs-section cs-section--intro">
+      <div class="cs-body prose">
+        <div class="eq">$$\xi = \int (\mathbf{p}_{ref} - \mathbf{p})\, dt.$$</div>
+        <p>This additional memory allows LQI to remove persistent steady-state error caused by constant disturbances or model mismatch.</p>
+        <p>The Linear Quadratic Integral controller, or LQI, extends LQR by adding integral action.</p>
+        <p>The main purpose of this extension is to remove persistent steady-state errors caused by constant disturbances or model mismatch.</p>
+        <p>LQR reacts to the current state error.</p>
+        <p>LQI reacts to both</p>
+        <div class="eq">$$\text{current state error}$$</div>
+        <p>and</p>
+        <div class="eq">$$\text{accumulated error over time.}$$</div>
+        <p>Conceptually,</p>
+        <div class="eq">$$\text{LQI} = \text{LQR} + \text{Integral Action}$$</div>
+        <p>However, LQI is more than simply attaching a separate integrator to an existing LQR controller.</p>
+        <p>The integral states are added directly to the state-space model, and the augmented system is optimized as one complete system.</p>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">01</p><h2>Why LQR can still have steady-state error</h2></header>
+      <div class="cs-body prose">
+        <p>LQR is very effective at reducing state deviations.</p>
+        <p>However, if a constant disturbance or model error requires a permanent additional control input, pure state feedback may settle with a small nonzero error.</p>
+        <p>For example, consider a quadcopter that suddenly becomes heavier.</p>
+        <p>The nominal controller may still assume the original mass.</p>
+        <p>The vehicle therefore requires more thrust than the controller expects.</p>
+        <p>Without integral action, a small altitude error may remain because that error is needed to generate the additional corrective control effort.</p>
+        <p>This is the same basic steady-state problem previously discussed for PD control.</p>
+        <p>Integral action provides a way to remove this persistent offset.</p>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">02</p><h2>Adding integral states</h2></header>
+      <div class="cs-body prose">
+        <p>Suppose the controlled output is position</p>
+        <div class="eq">$$\mathbf{p} = \begin{bmatrix} x \\ y \\ z \end{bmatrix}.$$</div>
+        <p>The desired position is</p>
+        <div class="eq">$$\mathbf{p}_{ref}.$$</div>
+        <p>LQI introduces an integral state</p>
+        <div class="eq">$$\xi = \int (\mathbf{p}_{ref} - \mathbf{p})\, dt.$$</div>
+        <p>For three-dimensional position control,</p>
+        <div class="eq">$$\xi = \begin{bmatrix} \xi_x \\ \xi_y \\ \xi_z \end{bmatrix}.$$</div>
+        <p>The integral-state dynamics are therefore</p>
+        <div class="eq">$$\dot{\xi} = \mathbf{p}_{ref} - \mathbf{p}.$$</div>
+        <p>As long as a position error remains, the corresponding integral state continues to change.</p>
+        <p>This accumulated error gives the controller memory.</p>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">03</p><h2>The augmented state vector</h2></header>
+      <div class="cs-body prose">
+        <p>The original AeroStabilize LQR model contains 12 states.</p>
+        <p>LQI adds three position-integral states.</p>
+        <p>The augmented state therefore becomes</p>
+        <div class="eq">$$\mathbf{x}_{aug} = \begin{bmatrix} \mathbf{x} \\ \xi \end{bmatrix}.$$</div>
+        <p>For AeroStabilize,</p>
+        <div class="eq">$$\mathbf{x}_{aug} = \begin{bmatrix} x &amp; y &amp; z &amp; v_x &amp; v_y &amp; v_z &amp; \phi &amp; \theta &amp; \psi &amp; p &amp; q &amp; r &amp; \xi_x &amp; \xi_y &amp; \xi_z \end{bmatrix}^T.$$</div>
+        <p>The system therefore grows from 12 states to 15 states.</p>
+        <p>The first 12 states describe the physical quadcopter.</p>
+        <p>The final three states describe accumulated position error.</p>
+        <p>These integral states are controller states rather than physical states of the vehicle.</p>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">04</p><h2>Augmented state-space model</h2></header>
+      <div class="cs-body prose">
+        <p>The original linear model is</p>
+        <div class="eq">$$\dot{\mathbf{x}} = A\mathbf{x} + B\mathbf{u}.$$</div>
+        <p>To add integral action, the model is expanded.</p>
+        <p>Let the position-output matrix be</p>
+        <div class="eq">$$C_{pos}.$$</div>
+        <p>This matrix selects the position states</p>
+        <div class="eq">$$x, \qquad y, \qquad z$$</div>
+        <p>from the full 12-state vector.</p>
+        <p>The augmented dynamics can be written as</p>
+        <div class="eq">$$\begin{bmatrix} \dot{\mathbf{x}} \\ \dot{\xi} \end{bmatrix} = \begin{bmatrix} A &amp; 0 \\ -C_{pos} &amp; 0 \end{bmatrix} \begin{bmatrix} \mathbf{x} \\ \xi \end{bmatrix} + \begin{bmatrix} B \\ 0 \end{bmatrix} \mathbf{u}.$$</div>
+        <p>This produces the augmented matrices</p>
+        <div class="eq">$$A_{aug}$$</div>
+        <p>and</p>
+        <div class="eq">$$B_{aug}.$$</div>
+        <p>The negative sign appears because the state error is defined as</p>
+        <div class="eq">$$\mathbf{e} = \mathbf{x} - \mathbf{x}_{ref},$$</div>
+        <p>while the integral state accumulates</p>
+        <div class="eq">$$\mathbf{x}_{ref} - \mathbf{x}.$$</div>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">05</p><h2>Controllability of the augmented system</h2></header>
+      <div class="cs-body prose">
+        <p>Adding integral states changes the control problem.</p>
+        <p>The controller must now be able to influence all 15 augmented states.</p>
+        <p>Therefore, the augmented controllability matrix must satisfy</p>
+        <div class="eq">$$\text{rank}(\mathcal{C}_{aug}) = 15.$$</div>
+        <p>In AeroStabilize, the 15-state augmented model is fully controllable.</p>
+        <p>This means that the available thrust and torque inputs are sufficient to control the original quadcopter states together with the three integral states.</p>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">06</p><h2>The LQI cost function</h2></header>
+      <div class="cs-body prose">
+        <p>LQI uses the same optimal-control idea as LQR.</p>
+        <p>The difference is that the cost function now includes the integral states.</p>
+        <p>The augmented cost is</p>
+        <div class="eq">$$J = \int_0^\infty \left(\mathbf{x}_{aug}^T Q_{aug} \mathbf{x}_{aug} + \mathbf{u}^T R \mathbf{u}\right) dt.$$</div>
+        <p>The matrix</p>
+        <div class="eq">$$Q_{aug}$$</div>
+        <p>contains weights for both</p>
+        <div class="eq">$$\text{physical states}$$</div>
+        <p>and</p>
+        <div class="eq">$$\text{integral states.}$$</div>
+        <p>This means that LQI can penalize persistent accumulated error directly.</p>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">07</p><h2>AeroStabilize integral-state weights</h2></header>
+      <div class="cs-body prose">
+        <p>AeroStabilize keeps the original LQR state weights and adds three additional weights for</p>
+        <div class="eq">$$\xi_x, \qquad \xi_y, \qquad \xi_z.$$</div>
+        <p>The augmented weighting matrix uses</p>
+        <div class="eq">$$Q_{aug} = \text{diag}(20,\ 20,\ 30,\ 5,\ 5,\ 8,\ 40,\ 40,\ 10,\ 2,\ 2,\ 2,\ 20,\ 20,\ 25).$$</div>
+        <p>The final three values</p>
+        <div class="eq">$$20, \qquad 20, \qquad 25$$</div>
+        <p>penalize accumulated error in the three position axes.</p>
+        <p>A larger integral-state weight tells the optimizer that persistent error in that direction is more costly.</p>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">08</p><h2>The LQI gain matrix</h2></header>
+      <div class="cs-body prose">
+        <p>The augmented LQR problem produces a gain matrix</p>
+        <div class="eq">$$K_{aug}.$$</div>
+        <p>This matrix can be separated into two parts:</p>
+        <div class="eq">$$K_{aug} = \begin{bmatrix} K_x &amp; K_i \end{bmatrix}.$$</div>
+        <p>The matrix</p>
+        <div class="eq">$$K_x$$</div>
+        <p>acts on the original 12-state error.</p>
+        <p>The matrix</p>
+        <div class="eq">$$K_i$$</div>
+        <p>acts on the three integral states.</p>
+        <p>The resulting LQI control law is</p>
+        <div class="eq">$$\Delta\mathbf{u} = -K_x \mathbf{e} - K_i \xi.$$</div>
+        <p>This is the central LQI equation.</p>
+        <p>The first term</p>
+        <div class="eq">$$-K_x \mathbf{e}$$</div>
+        <p>provides the normal full-state feedback action.</p>
+        <p>The second term</p>
+        <div class="eq">$$-K_i \xi$$</div>
+        <p>provides the integral correction required to remove persistent error.</p>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">09</p><h2>Intuitive interpretation</h2></header>
+      <div class="cs-body prose">
+        <p>LQR responds to what the system is doing now.</p>
+        <p>LQI also remembers what the system has been doing over time.</p>
+        <p>Suppose a constant disturbance pushes the quadcopter in the positive x-direction.</p>
+        <p>If a small position error remains,</p>
+        <div class="eq">$$e_x \neq 0,$$</div>
+        <p>then the corresponding integral state</p>
+        <div class="eq">$$\xi_x$$</div>
+        <p>continues to grow.</p>
+        <p>This produces an increasing corrective contribution through</p>
+        <div class="eq">$$-K_i \xi.$$</div>
+        <p>Eventually, enough additional control effort is generated to balance the constant disturbance.</p>
+        <p>The position error can then return toward zero.</p>
+        <p>The same principle applies to persistent altitude error caused by an unexpected payload increase.</p>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">10</p><h2>AeroStabilize validation</h2></header>
+      <div class="cs-body prose">
+        <p>AeroStabilize validates the 3-axis LQI controller using two persistent disturbances.</p>
+        <p>First, a constant lateral force is applied in the world x-direction.</p>
+        <p>Second, the vehicle mass is increased from</p>
+        <div class="eq">$$1.5\ \text{kg}$$</div>
+        <p>to</p>
+        <div class="eq">$$1.8\ \text{kg}.$$</div>
+        <p>The controller is still designed using the nominal mass.</p>
+        <p>This creates a model mismatch.</p>
+        <p>The purpose of this test is to determine whether the integral states can generate the additional control effort needed to remove the resulting steady-state errors.</p>
+        <p>Because the integral action is applied in all three position axes, the controller can compensate for persistent errors in</p>
+        <div class="eq">$$x, \qquad y, \qquad z.$$</div>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">11</p><h2>LQR vs LQI</h2></header>
+      <div class="cs-body prose">
+        <p>The main difference between LQR and LQI is therefore not the basic optimization framework.</p>
+        <p>Both controllers use a quadratic cost function and full-state feedback.</p>
+        <p>The difference is the information available to the controller.</p>
+        <p>LQR uses the current state error:</p>
+        <div class="eq">$$\Delta\mathbf{u} = -K\mathbf{e}.$$</div>
+        <p>LQI uses the current state error and accumulated position error:</p>
+        <div class="eq">$$\Delta\mathbf{u} = -K_x \mathbf{e} - K_i \xi.$$</div>
+        <p>This additional memory allows LQI to reject constant disturbances and persistent model mismatch more effectively.</p>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">12</p><h2>Limitations of integral action</h2></header>
+      <div class="cs-body prose">
+        <p>Integral action improves steady-state disturbance rejection, but it also introduces additional considerations.</p>
+        <p>The integral states can grow if large errors persist.</p>
+        <p>If the actuators reach their physical limits, this can lead to integrator windup.</p>
+        <p>Integral action can also make the system more aggressive if the integral weights are chosen too strongly.</p>
+        <p>Therefore, LQI design still requires a balance between</p>
+        <div class="eq">$$\text{tracking accuracy,}$$</div>
+        <div class="eq">$$\text{control effort,}$$</div>
+        <p>and</p>
+        <div class="eq">$$\text{actuator limitations.}$$</div>
+        <p>The same practical actuator constraints discussed earlier for PID integral control also apply to LQI.</p>
+        <aside class="callout"><p class="callout__label">Engineering Takeaway</p><p>LQI extends LQR by including integral states directly in the optimization problem.</p><p>In AeroStabilize, three integral states accumulate the position errors in x, y, and z, expanding the controller model from 12 to 15 states.</p><p>The LQI control law combines full-state feedback with integral feedback:</p><div class="eq">$$\Delta\mathbf{u} = -K_x \mathbf{e} - K_i \xi.$$</div><p>The state-feedback term provides fast regulation, while the integral term provides the additional control effort required to remove persistent steady-state error.</p><p>This makes LQI especially useful when the system is affected by constant disturbances or model mismatch.</p></aside>
+      </div>
+    </section>
+  </article>
+
+  <nav class="wrap pager" aria-label="More articles">
+    <a href="../lqr-theory/"><span class="mono faint">← PREVIOUS</span><strong>LQR Theory</strong></a>
+    <a href="../expository-webpage/"><span class="mono faint">NEXT →</span><strong>Guide contents</strong></a>
+  </nav>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap mono">
+    <span>© 2026 Kamran Agayev. All rights reserved.</span>
+  </div>
+</footer>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.getElementById('main'),{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)',display:false}]})"></script>
+</body>
+</html>

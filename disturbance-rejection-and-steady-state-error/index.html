@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Disturbance Rejection and Steady-State Error – Kamran Agayev</title>
+  <meta name="description" content="A feedback controller is not only used to follow a reference.">
+  <link rel="canonical" href="https://kamranaghayev.co/disturbance-rejection-and-steady-state-error/">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://kamranaghayev.co/disturbance-rejection-and-steady-state-error/">
+  <meta property="og:title" content="Disturbance Rejection and Steady-State Error – Kamran Agayev">
+  <meta property="og:description" content="A feedback controller is not only used to follow a reference.">
+  <meta property="og:image" content="https://kamranaghayev.co/images/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Disturbance Rejection and Steady-State Error – Kamran Agayev">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../" aria-label="Kamran Agayev – home"><span class="brand__mark" aria-hidden="true">KA</span>Kamran Agayev</a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="../#about">About</a>
+      <a href="../#skills">Skills</a>
+      <a href="../#projects">Projects</a>
+      <a href="../#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap page-head">
+    <a class="back mono" href="../expository-webpage/">← Guide contents</a>
+    <p class="mono accent">AEROSTABILIZE THEORY · PART 6 OF 9</p>
+    <h1>Disturbance Rejection and Steady-State Error</h1>
+    <p class="lead">A feedback controller is not only used to follow a reference.</p>
+  </div>
+
+  <article class="wrap cs">
+    <section class="cs-section cs-section--intro">
+      <div class="cs-body prose">
+        <p>It must also respond when the system is affected by disturbances, modeling errors, or unexpected changes in the plant.</p>
+        <p>Two important control-theory concepts are therefore</p>
+        <div class="eq">$$\text{Disturbance Rejection}$$</div>
+        <p>and</p>
+        <div class="eq">$$\text{Steady-State Error}.$$</div>
+        <p>Although they are related, they describe different behaviors.</p>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">01</p><h2>Disturbance rejection</h2></header>
+      <div class="cs-body prose">
+        <p>A disturbance is an external influence that changes the motion of the system without being commanded by the controller.</p>
+        <p>For a quadcopter, examples include</p>
+        <ul><li>a wind gust,</li><li>an external force,</li><li>a sudden payload shift,</li><li>or another unmodeled influence.</li></ul>
+        <p>In a general feedback system, the disturbance can be represented as an additional input acting on the plant:</p>
+        <div class="eq">$$\text{Controller} \rightarrow \text{Plant} \leftarrow \text{Disturbance}.$$</div>
+        <p>The disturbance pushes the system away from its desired motion.</p>
+        <p>Feedback detects the resulting error and generates a corrective control action.</p>
+        <p>In simple terms,</p>
+        <div class="eq">$$\text{Disturbance} \rightarrow \text{Tracking Error} \rightarrow \text{Feedback Correction}$$</div>
+        <p>A controller with good disturbance rejection produces a relatively small deviation and returns the system toward the desired trajectory quickly.</p>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">02</p><h2>Temporary disturbances</h2></header>
+      <div class="cs-body prose">
+        <p>A temporary disturbance acts only for a limited period of time.</p>
+        <p>For example, consider a wind gust that pushes a quadcopter sideways for one second.</p>
+        <p>While the disturbance is active, the vehicle moves away from the desired trajectory.</p>
+        <p>The controller detects the tracking error and reacts by changing the commanded attitude and thrust.</p>
+        <p>When the disturbance disappears, the controller continues correcting the remaining error until the vehicle returns close to its reference.</p>
+        <p>An important performance measure is therefore the recovery time.</p>
+        <p>Recovery time describes how long the system takes to return to an acceptable tracking error after the disturbance has ended.</p>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">03</p><h2>AeroStabilize example: wind disturbance</h2></header>
+      <div class="cs-body prose">
+        <p>AeroStabilize includes a disturbance-rejection test in which an external force of</p>
+        <div class="eq">$$F_{wind} = 5\ \text{N}$$</div>
+        <p>acts in the positive world x-direction from</p>
+        <div class="eq">$$t = 8\ \text{s}$$</div>
+        <p>to</p>
+        <div class="eq">$$t = 9\ \text{s}.$$</div>
+        <p>The same nonlinear plant, helix trajectory, motor mixer, motor limits, and disturbance are used for both controllers.</p>
+        <p>During the wind interval, the translational dynamics are modified by the additional acceleration</p>
+        <div class="eq">$$a_{wind} = \frac{F_{wind}}{m}.$$</div>
+        <p>The disturbance therefore pushes the quadcopter away from the desired path.</p>
+        <p>Once the wind is removed, the feedback controller must reduce the resulting position error.</p>
+        <p>A recovery threshold of</p>
+        <div class="eq">$$0.10\ \text{m}$$</div>
+        <p>is used to determine when the vehicle has returned sufficiently close to the desired trajectory.</p>
+        <p>This experiment illustrates the general concept of disturbance rejection:</p>
+        <div class="eq">$$\text{External Force} \rightarrow \text{Deviation} \rightarrow \text{Controller Response} \rightarrow \text{Recovery}$$</div>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">04</p><h2>Steady-state error</h2></header>
+      <div class="cs-body prose">
+        <p>Disturbance rejection becomes more difficult when the disturbance does not disappear.</p>
+        <p>Suppose the system experiences a constant disturbance or a permanent model mismatch.</p>
+        <p>The controller may reach a new equilibrium where the system is stable but still not exactly at the desired reference.</p>
+        <p>The remaining error is called the steady-state error.</p>
+        <p>Mathematically,</p>
+        <div class="eq">$$e_{ss} = \lim_{t \to \infty} e(t).$$</div>
+        <p>If</p>
+        <div class="eq">$$e_{ss} = 0,$$</div>
+        <p>the system eventually reaches the desired reference exactly.</p>
+        <p>If</p>
+        <div class="eq">$$e_{ss} \neq 0,$$</div>
+        <p>a permanent offset remains.</p>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">05</p><h2>Why a PD controller can have a steady-state offset</h2></header>
+      <div class="cs-body prose">
+        <p>A proportional controller generates corrective action only when an error exists.</p>
+        <p>Consider a constant disturbance.</p>
+        <p>To balance that disturbance, the controller may require a constant additional control effort.</p>
+        <p>For a proportional controller,</p>
+        <div class="eq">$$u_P = K_p e.$$</div>
+        <p>If a nonzero control effort is required permanently, then a nonzero error may also be required permanently:</p>
+        <div class="eq">$$e = \frac{u_{required}}{K_p}.$$</div>
+        <p>This is the fundamental reason a proportional or PD controller can settle with a steady-state offset under a constant disturbance or model mismatch.</p>
+        <p>The derivative term does not solve this problem because</p>
+        <div class="eq">$$\dot{e} \rightarrow 0$$</div>
+        <p>at steady state.</p>
+        <p>Therefore, the derivative contribution eventually disappears.</p>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">06</p><h2>Model mismatch as a persistent disturbance</h2></header>
+      <div class="cs-body prose">
+        <p>A model mismatch can behave like a persistent disturbance.</p>
+        <p>For example, suppose the controller assumes that the quadcopter mass is</p>
+        <div class="eq">$$m_{nominal} = 1.5\ \text{kg}.$$</div>
+        <p>The controller therefore expects the hover thrust to be approximately</p>
+        <div class="eq">$$T_{nominal} = m_{nominal}\,g.$$</div>
+        <p>Now suppose the actual vehicle mass is increased by 20%:</p>
+        <div class="eq">$$m_{actual} = 1.8\ \text{kg}.$$</div>
+        <p>The actual weight is now larger than the controller expects.</p>
+        <p>The additional force required to support the vehicle is</p>
+        <div class="eq">$$\Delta F = (m_{actual} - m_{nominal})\,g.$$</div>
+        <p>For AeroStabilize,</p>
+        <div class="eq">$$\Delta F = (1.8 - 1.5)(9.81) \approx 2.94\ \text{N}.$$</div>
+        <p>The controller therefore needs approximately 2.94 N of additional thrust that was not included in the nominal model.</p>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">07</p><h2>AeroStabilize example: mass uncertainty</h2></header>
+      <div class="cs-body prose">
+        <p>In the mass-uncertainty simulation, both controllers are designed using the nominal mass</p>
+        <div class="eq">$$m_{nominal} = 1.5\ \text{kg},$$</div>
+        <p>while the nonlinear plant actually uses</p>
+        <div class="eq">$$m_{actual} = 1.8\ \text{kg}.$$</div>
+        <p>Neither controller is informed about this increase.</p>
+        <p>The nominal feedforward thrust is therefore based on the wrong mass.</p>
+        <p>For the PD controller, the altitude command is based on</p>
+        <div class="eq">$$T = m_{nominal}\,g + m_{nominal}\,a_{z,ff} + K_{p,z}e_z + K_{d,z}e_{vz}.$$</div>
+        <p>Because the nominal gravity compensation is too small, the proportional feedback term must generate additional thrust.</p>
+        <p>That requires a nonzero altitude error.</p>
+        <p>The result is a steady-state offset.</p>
+        <p>The same general issue also appears in the LQR case because the controller and its feedforward term are designed using the nominal model.</p>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">08</p><h2>Temporary disturbance vs persistent mismatch</h2></header>
+      <div class="cs-body prose">
+        <p>The difference can be summarized as</p>
+        <div class="eq">$$\text{Temporary Disturbance} \rightarrow \text{Transient Error} \rightarrow \text{Recovery}$$</div>
+        <p>while</p>
+        <div class="eq">$$\text{Persistent Disturbance or Model Error} \rightarrow \text{Possible Steady-State Offset}$$</div>
+        <p>A short wind gust disappears, so the controller can eventually return close to the original trajectory.</p>
+        <p>A permanent mass mismatch does not disappear.</p>
+        <p>The controller must continuously generate additional effort to compensate for it.</p>
+        <p>If the controller has no integral action, this additional effort may require a persistent tracking error.</p>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">09</p><h2>Why integral action matters</h2></header>
+      <div class="cs-body prose">
+        <p>This limitation motivates the introduction of integral control.</p>
+        <p>An integral term accumulates error over time:</p>
+        <div class="eq">$$u_I = K_i \int e(t)\, dt.$$</div>
+        <p>Even a small persistent error causes the integral term to continue growing.</p>
+        <p>The controller can therefore generate the constant additional control effort required to cancel a constant disturbance without needing a permanent position error.</p>
+        <p>This leads to an important control-theory result:</p>
+        <p><strong><strong>Integral action can eliminate steady-state error caused by constant disturbances.</strong></strong></p>
+        <p>This idea is explored in the next section.</p>
+        <aside class="callout"><p class="callout__label">Engineering Takeaway</p><p>Disturbance rejection describes how effectively a controller limits deviations and recovers when an external disturbance acts on the system.</p><p>Steady-state error describes the remaining tracking error after transient behavior has settled.</p><p>A temporary disturbance such as a wind gust mainly tests the controller’s transient response and recovery.</p><p>A persistent disturbance or model mismatch can create a permanent offset when the controller requires nonzero tracking error to generate the necessary corrective input.</p><p>This is one of the main motivations for adding integral action to a feedback controller.</p></aside>
+      </div>
+    </section>
+  </article>
+
+  <nav class="wrap pager" aria-label="More articles">
+    <a href="../feedforward-vs-feedback/"><span class="mono faint">← PREVIOUS</span><strong>Feedforward vs Feedback</strong></a>
+    <a href="../integral-control-and-anti-windup/"><span class="mono faint">NEXT →</span><strong>Integral Control and Anti-Windup</strong></a>
+  </nav>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap mono">
+    <span>© 2026 Kamran Agayev. All rights reserved.</span>
+  </div>
+</footer>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.getElementById('main'),{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)',display:false}]})"></script>
+</body>
+</html>

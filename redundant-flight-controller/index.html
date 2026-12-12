@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Redundant Flight Controller – Kamran Agayev</title>
+  <meta name="description" content="A scalable, redundancy-oriented flight-controller PCB for UAV applications — isolated power domains, EMI-aware routing across a 4-layer stack, and a…">
+  <link rel="canonical" href="https://kamranaghayev.co/redundant-flight-controller/">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://kamranaghayev.co/redundant-flight-controller/">
+  <meta property="og:title" content="Redundant Flight Controller – Kamran Agayev">
+  <meta property="og:description" content="A scalable, redundancy-oriented flight-controller PCB for UAV applications — isolated power domains, EMI-aware routing across a 4-layer stack, and a…">
+  <meta property="og:image" content="https://kamranaghayev.co/images/projects/redundant-flight-controller.jpg">
+  <meta property="og:image:width" content="960">
+  <meta property="og:image:height" content="600">
+  <meta property="og:image:alt" content="Redundant Flight Controller – Kamran Agayev">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../" aria-label="Kamran Agayev – home"><span class="brand__mark" aria-hidden="true">KA</span>Kamran Agayev</a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="../#about">About</a>
+      <a href="../#skills">Skills</a>
+      <a href="../#projects">Projects</a>
+      <a href="../#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap page-head page-head--split">
+    <div class="page-head__text">
+      <a class="back mono" href="../#projects">← All projects</a>
+      <p class="mono accent">FLIGHT CONTROL · EMBEDDED</p>
+      <h1>Redundant Flight Controller</h1>
+      <p class="lead">A scalable, redundancy-oriented flight-controller PCB for UAV applications — isolated power domains, EMI-aware routing across a 4-layer stack, and a board-support layer built to carry PX4 or ArduPilot rather than a from-scratch flight stack.</p>
+      <ul class="chips"><li>STM32</li><li>4-Layer PCB</li><li>MIC5219 LDOs</li><li>CAN / I²C / PWM</li><li>PX4 / ArduPilot BSP</li></ul>
+    </div>
+    <div class="page-head__media">
+      <figure class="figure figure--hero"><img src="../images/redundant-flight-controller/IMG_8273.jpg" alt="Assembled flight-controller board" width="1319" height="963" decoding="async"><figcaption>Assembled flight-controller render.</figcaption></figure>
+    </div>
+  </div>
+
+  <article class="wrap cs">
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">01</p><h2>Overview</h2></header>
+      <div class="cs-body prose">
+        <p>A more ambitious successor to an earlier, smaller flight-controller prototype — built to explore power integrity, fault tolerance, and system robustness at the hardware level.</p>
+        <p>The board exposes PWM outputs, telemetry, CAN, I²C, ADC, and auxiliary I/O to support a range of drone platforms, all routed on a 4-layer stack where power distribution had to be planned carefully to fit fully featured hardware into a small form factor. The result is a multi-sensor UAV platform board that trades off complexity, cost, and manufacturability deliberately rather than by accident.</p>
+        <div class="fig-grid"><figure class="figure"><img src="../images/redundant-flight-controller/IMG_8276.jpg" alt="Flight controller project overview" width="1216" height="1600" loading="lazy" decoding="async"><figcaption>Flight controller project overview.</figcaption></figure><figure class="figure"><img src="../images/redundant-flight-controller/IMG_8275.jpg" alt="Flight controller project overview" width="1262" height="1600" loading="lazy" decoding="async"><figcaption>Flight controller project overview.</figcaption></figure></div>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">02</p><h2>What I built</h2></header>
+      <div class="cs-body prose">
+        <ul><li>4-layer flight-controller PCB with redundancy-oriented architecture</li><li>Four isolated 3.3 V rails — MCU, navigation sensors, GPS, barometer</li><li>Low-noise power design using MIC5219 LDOs</li><li>Power-integrity and load-transient verification in LTspice</li><li>EMI-aware routing for PWM, CAN, and high-speed interfaces</li></ul>
+        <p>Splitting the 3.3 V supply into dedicated MCU, navigation-sensor, and peripheral rails reduces noise coupling between domains and lets the system degrade gracefully if one rail runs into trouble instead of taking the whole board down with it.</p>
+        <figure class="figure"><img src="../images/redundant-flight-controller/IMG_8274.jpg" alt="Flight controller project" width="1319" height="1560" loading="lazy" decoding="async"><figcaption>Flight controller project.</figcaption></figure>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">03</p><h2>Microcontroller circuitry</h2></header>
+      <div class="cs-body prose">
+        <p>Clean decoupling, filtering, and a stable ground reference support real-time performance in a redundant flight-control setting; reset, boot, and programming interfaces are set up for safe startup and straightforward debugging. UART, I²C, CAN, PWM, and ADC routing followed EMI-conscious layout rules to protect signal quality across the 4-layer board.</p>
+        <p><strong>STM32CubeMX</strong> was used at the pin-planning stage — before schematic capture — to confirm peripheral availability and pin compatibility across the MCU. That caught conflicts on SPI, I²C, UART, CAN, and PWM timer pins early, so the final PCB layout matched the firmware's peripheral mapping without late routing rework.</p>
+        <figure class="figure"><img src="../images/redundant-flight-controller/MicrocontrollerSection.png" alt="Microcontroller circuitry" width="523" height="800" loading="lazy" decoding="async"><figcaption>Microcontroller circuitry.</figcaption></figure>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">04</p><h2>Power verification</h2></header>
+      <div class="cs-body prose">
+        <p>Four independent 3.3 V rails feed the MCU, GPS module, sensor cluster, and barometric sensor — better noise isolation and robustness for safety-critical UAV use than a single shared rail. Since no certified SPICE model existed for the target MIC5219 regulator, the LT1763 stood in as a functionally equivalent part for simulating transient behavior and regulation stability.</p>
+        <div class="stats"><div class="stat"><strong>0–200 mA</strong><span>Worst-case load step<small>simulated over 0.1 ms</small></span></div><div class="stat"><strong>4</strong><span>Isolated 3.3V rails<small>MCU / sensors / GPS / baro</small></span></div><div class="stat"><strong>470nF / 10µF</strong><span>Bypass decoupling<small>per rail, for transient response</small></span></div></div>
+        <figure class="figure"><img src="../images/redundant-flight-controller/Screenshot-2026-08-28-182905.png" alt="Transient load-step response on the 3.3V rail" width="999" height="424" loading="lazy" decoding="async"><figcaption>All four power domains held stable regulation through the worst-case load step, supporting reliable operation for both flight-sensitive subsystems and time-sensitive flight-control code.</figcaption></figure>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">05</p><h2>PCB design</h2></header>
+      <div class="cs-body prose">
+        <div class="fig-grid"><figure class="figure"><img src="../images/redundant-flight-controller/PCB_Routing.png" alt="PCB routing" width="522" height="648" loading="lazy" decoding="async"><figcaption>PCB routing.</figcaption></figure><figure class="figure"><img src="../images/redundant-flight-controller/PCB_Top.png" alt="PCB top" width="582" height="721" loading="lazy" decoding="async"><figcaption>PCB top.</figcaption></figure></div>
+        <p>The 4-layer stack-up provides continuous reference planes for high-speed and low-noise signals, impedance-aware routing for communication buses, and reduced EMI on the PWM output stages. High-current paths and sensitive analog domains were zoned apart deliberately to hold up in an electrically noisy UAV environment.</p>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">06</p><h2>Firmware architecture</h2></header>
+      <div class="cs-body prose">
+        <p>Rather than reimplement flight-control algorithms from scratch, the firmware effort is a board support package (BSP) that ports the custom hardware onto an existing autopilot stack — PX4 or ArduPilot. That covers clock, boot, flash, and memory configuration; pin and peripheral mapping across SPI, I²C, UART, CAN, LEDs, buzzer, and the safety switch; and motor outputs via timer- and DMA-based PWM or DShot, plus sensor bring-up — getting IMU drivers running, setting sensor orientation, and checking sampling rates and filtering.</p>
+        <p>VIEW ON GITHUB</p>
+      </div>
+    </section>
+  </article>
+
+  <nav class="wrap pager" aria-label="More projects">
+    <a href="../channel-precision-data-acquisition-system/"><span class="mono faint">← PREVIOUS</span><strong>8-Channel DAQ System</strong></a>
+    <a href="../lateral-rapid-diagnostic-machine/"><span class="mono faint">NEXT →</span><strong>Senior Capstone</strong></a>
+  </nav>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap mono">
+    <span>© 2026 Kamran Agayev. All rights reserved.</span>
+  </div>
+</footer>
+</body>
+</html>

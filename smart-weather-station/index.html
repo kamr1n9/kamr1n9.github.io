@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Smart Weather Station – Kamran Agayev</title>
+  <meta name="description" content="A battery-powered environmental sensor built around a custom 2-layer PCB — protected Li-Po charging, USB-C firmware flashing with no UART bridge chip, and a…">
+  <link rel="canonical" href="https://kamranaghayev.co/smart-weather-station/">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://kamranaghayev.co/smart-weather-station/">
+  <meta property="og:title" content="Smart Weather Station – Kamran Agayev">
+  <meta property="og:description" content="A battery-powered environmental sensor built around a custom 2-layer PCB — protected Li-Po charging, USB-C firmware flashing with no UART bridge chip, and a…">
+  <meta property="og:image" content="https://kamranaghayev.co/images/projects/smart-weather-station.jpg">
+  <meta property="og:image:width" content="960">
+  <meta property="og:image:height" content="600">
+  <meta property="og:image:alt" content="Smart Weather Station – Kamran Agayev">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../" aria-label="Kamran Agayev – home"><span class="brand__mark" aria-hidden="true">KA</span>Kamran Agayev</a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="../#about">About</a>
+      <a href="../#skills">Skills</a>
+      <a href="../#projects">Projects</a>
+      <a href="../#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap page-head page-head--split">
+    <div class="page-head__text">
+      <a class="back mono" href="../#projects">← All projects</a>
+      <p class="mono accent">ELECTRONIC HARDWARE · PCB LAYOUT</p>
+      <h1>Smart Weather Station</h1>
+      <p class="lead">A battery-powered environmental sensor built around a custom 2-layer PCB — protected Li-Po charging, USB-C firmware flashing with no UART bridge chip, and a dual-core firmware split between sensing and networking.</p>
+      <ul class="chips"><li>ESP32-S3</li><li>Bosch BME280</li><li>TP4056 / DW01 / FS8205A</li><li>USB-C CDC</li><li>Deep Sleep</li></ul>
+    </div>
+    <div class="page-head__media">
+      <figure class="figure figure--hero"><img src="../images/smart-weather-station/IMG_8250.jpg" alt="Assembled Smart Weather Station PCB, held in hand" width="1318" height="1348" style="object-position: 50% 20%" decoding="async"><figcaption>Assembled PCB — Smart Weather Station.</figcaption></figure>
+    </div>
+  </div>
+
+  <article class="wrap cs">
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">01</p><h2>Overview</h2></header>
+      <div class="cs-body prose">
+        <p>Temperature, humidity, and barometric pressure over Wi-Fi/BLE, from a board designed to run unattended for the long term — efficient buck regulation, a protected charge/discharge path, and firmware built around deep sleep.</p>
+        <p>An ESP32-S3-WROOM-1 handles sensing and radio; a Bosch BME280 collects environmental data over I²C; a single-cell Li-Po supplies power through a protected charge path regulated down to 3.3 V.</p>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">02</p><h2>What I built</h2></header>
+      <div class="cs-body prose">
+        <ul><li>Custom 2-layer PCB with ESP32-S3-WROOM-1</li><li>Li-Po charging + protection — TP4056, DW01, FS8205A</li><li>3.3 V synchronous buck supply</li><li>USB-C CDC flashing, no USB-UART bridge IC</li><li>Bosch BME280 environmental sensing over I²C</li><li>Full power-path and transient simulation before fabrication</li></ul>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">03</p><h2>System design</h2></header>
+      <div class="cs-body prose">
+        <p>The BME280 runs in forced mode, powering on only when a measurement is due, to keep average draw low. An ADC input tracks battery voltage so the firmware can make informed decisions about sleep cycles and transmission intervals.</p>
+        <p>A diode-OR power path selects between USB-C 5 V and the single-cell Li-Po automatically and blocks reverse current between the two sources. The battery side runs through a TP4056 charger with DW01 + FS8205A protection against over-charge, over-discharge, and over-current, and a single 3.3 V buck rail feeds the rest of the board from whichever source is active.</p>
+        <figure class="figure"><img src="../images/smart-weather-station/SmartWeatherStation_SystemDesign.png" alt="System design block diagram: power and signal path" width="723" height="642" loading="lazy" decoding="async"><figcaption>System design block diagram.</figcaption></figure>
+        <aside class="callout"><p class="callout__label">RESULT</p><p>The architecture supports both tethered (USB-powered) and fully autonomous (battery-powered) operation with predictable behavior under Wi-Fi transmission bursts — suited to long-term, low-maintenance field deployment.</p></aside>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">04</p><h2>Firmware &amp; USB interface</h2></header>
+      <div class="cs-body prose">
+        <p>Flashing and debugging run over the ESP32-S3's native USB interface — no external USB-to-UART bridge — which cuts component count and board space while giving a driver-free, stable programming connection with ESD protection on both data and power lines for repeated field plug-in cycles.</p>
+        <p>The firmware itself is split across the S3's two cores: a sensor task reads the BME280 and battery ADC on a schedule and writes into a shared telemetry structure guarded by a lightweight spinlock, while a separate network task runs Wi-Fi and a small HTTP API — so a stalled network call can never block sensor timing or power management. A user button is interrupt-driven rather than polled, and a compile-time debug layer can be switched on or off without touching the sensing or networking logic.</p>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">05</p><h2>Electrical verification</h2></header>
+      <div class="cs-body prose">
+        <p>Before fabrication, the power path was simulated in PSpice using TI's validated models. No SPICE model existed for the target LM3671 buck converter, so the TPS62237 stood in as a functional equivalent — matching the 2 MHz switching frequency, 600 mA current limit, and 3.3 V output of the real part.</p>
+        <div class="fig-grid"><figure class="figure"><img src="../images/smart-weather-station/SmartWeatherStation_PCB_Bottom.png" alt="PCB layout, bottom copper layer" width="586" height="500" loading="lazy" decoding="async"><figcaption>PCB layout — bottom copper layer (40 × 35 mm).</figcaption></figure><figure class="figure"><img src="../images/smart-weather-station/SmartWeatherStation_PCB_Top.png" alt="PCB layout, top copper layer" width="588" height="482" loading="lazy" decoding="async"><figcaption>PCB layout — top copper layer (40 × 35 mm).</figcaption></figure></div>
+        <p>Charger and protection ICs were left out of this particular simulation deliberately — the goal was validating power-path switching and regulation behavior, not charge-cycle dynamics.</p>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">06</p><h2>PCB design</h2></header>
+      <div class="cs-body prose">
+        <aside class="callout"><p>A compact 2-layer board (40 mm × 35 mm) built around the ESP32-S3-WROOM-1, with the 3.3 V buck regulator, protected Li-Po charge path, and BME280 sensing all on one layout. Power-domain isolation, ground-plane continuity, and low-noise routing near the RF section and sensor interfaces were priorities throughout. Schematic review, DRC, and 3D inspection confirmed electrical correctness, manufacturability, and mechanical fit before sending the board out.</p></aside>
+        <!-- Link fehlt noch: echte Adresse statt # eintragen -->
+        <p class="link-row"><a class="btn" href="#">View on GitHub</a></p>
+      </div>
+    </section>
+  </article>
+
+  <nav class="wrap pager" aria-label="More projects">
+    <a href="../fixed-wing-drone/"><span class="mono faint">← PREVIOUS</span><strong>MQ-9 Fixed Wing Drone</strong></a>
+    <a href="../aerostabilize/"><span class="mono faint">NEXT →</span><strong>AeroStabilize</strong></a>
+  </nav>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap mono">
+    <span>© 2026 Kamran Agayev. All rights reserved.</span>
+  </div>
+</footer>
+</body>
+</html>

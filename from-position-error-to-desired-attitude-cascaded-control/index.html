@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>From Position Error to Desired Attitude — Cascaded Control – Kamran Agayev</title>
+  <meta name="description" content="A quadcopter cannot directly command a horizontal force in the world frame.">
+  <link rel="canonical" href="https://kamranaghayev.co/from-position-error-to-desired-attitude-cascaded-control/">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://kamranaghayev.co/from-position-error-to-desired-attitude-cascaded-control/">
+  <meta property="og:title" content="From Position Error to Desired Attitude — Cascaded Control – Kamran Agayev">
+  <meta property="og:description" content="A quadcopter cannot directly command a horizontal force in the world frame.">
+  <meta property="og:image" content="https://kamranaghayev.co/images/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="From Position Error to Desired Attitude — Cascaded Control – Kamran Agayev">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../" aria-label="Kamran Agayev – home"><span class="brand__mark" aria-hidden="true">KA</span>Kamran Agayev</a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="../#about">About</a>
+      <a href="../#skills">Skills</a>
+      <a href="../#projects">Projects</a>
+      <a href="../#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap page-head">
+    <a class="back mono" href="../expository-webpage/">← Guide contents</a>
+    <p class="mono accent">AEROSTABILIZE THEORY · PART 3 OF 9</p>
+    <h1>From Position Error to Desired Attitude — Cascaded Control</h1>
+    <p class="lead">A quadcopter cannot directly command a horizontal force in the world frame.</p>
+  </div>
+
+  <article class="wrap cs">
+    <section class="cs-section cs-section--intro">
+      <div class="cs-body prose">
+        <p>Its motors primarily generate thrust along the body z-axis.</p>
+        <p>Therefore, if the vehicle needs to move horizontally, the controller must first determine how much horizontal acceleration is required and then determine which attitude will tilt the thrust vector in the correct direction.</p>
+        <p>This naturally leads to a cascaded control structure.</p>
+        <p>In AeroStabilize, the control sequence is</p>
+        <div class="eq">$$\text{Position Error} \rightarrow \text{Desired Acceleration} \rightarrow \text{Desired Attitude} \rightarrow \text{Attitude Error} \rightarrow \text{Torque Commands}$$</div>
+        <p>The outer loop controls position.</p>
+        <p>The inner loop controls attitude.</p>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">01</p><h2>Step 1: position error</h2></header>
+      <div class="cs-body prose">
+        <p>The controller begins by comparing the desired position with the current position.</p>
+        <p>For the three world-frame directions,</p>
+        <div class="eq">$$e_x = x_{des} - x, \qquad e_y = y_{des} - y, \qquad e_z = z_{des} - z.$$</div>
+        <p>These errors describe how far the vehicle is from the desired position.</p>
+        <p>For example, if</p>
+        <div class="eq">$$x_{des} &gt; x,$$</div>
+        <p>then</p>
+        <div class="eq">$$e_x &gt; 0,$$</div>
+        <p>meaning that the quadcopter must move in the positive x-direction to reach its desired x position.</p>
+        <p>However, the controller cannot directly command “move forward.”</p>
+        <p>Instead, the position error must first be converted into a desired acceleration.</p>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">02</p><h2>Step 2: position error to desired acceleration</h2></header>
+      <div class="cs-body prose">
+        <p>For horizontal motion, AeroStabilize uses a PD position controller.</p>
+        <p>The desired acceleration in the x-direction is</p>
+        <div class="eq">$$a_{x,des} = K_{p,x}e_x - K_{d,x}v_x.$$</div>
+        <p>Similarly,</p>
+        <div class="eq">$$a_{y,des} = K_{p,y}e_y - K_{d,y}v_y.$$</div>
+        <p>The proportional term,</p>
+        <div class="eq">$$K_p e,$$</div>
+        <p>reacts to position error.</p>
+        <p>A larger position error produces a stronger acceleration command.</p>
+        <p>The derivative term,</p>
+        <div class="eq">$$-K_d v,$$</div>
+        <p>provides damping.</p>
+        <p>It reduces the commanded acceleration when the vehicle is already moving quickly toward the target.</p>
+        <p>In simple terms,</p>
+        <div class="eq">$$\text{Position Error} \rightarrow \text{PD Controller} \rightarrow \text{Desired Horizontal Acceleration}$$</div>
+        <p>The position controller therefore does not directly command motor thrust or motor speeds.</p>
+        <p>Its output is a desired acceleration.</p>
+        <figure class="figure"><img src="../images/from-position-error-to-desired-attitude-cascaded-control/fig-1.png" alt="Cascaded PD Position Control: x, y and z position versus time with desired positions" loading="lazy"><figcaption>Figure 2: Position response of the cascaded PD controller. The quadcopter starts at the origin and converges toward the desired position in the x, y, and z directions.</figcaption></figure>
+        <p>The simulation illustrates the role of the outer position-control loop. Initially, the position errors are large, producing stronger control commands. As the vehicle approaches the desired position, the errors decrease and the commanded motion becomes smaller.</p>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">03</p><h2>Step 3: desired acceleration to desired attitude</h2></header>
+      <div class="cs-body prose">
+        <p>The next problem is converting the desired horizontal acceleration into a desired vehicle orientation.</p>
+        <p>Near hover, small roll and pitch angles cause approximately</p>
+        <div class="eq">$$a_x \approx g\theta$$</div>
+        <p>and</p>
+        <div class="eq">$$a_y \approx -g\phi.$$</div>
+        <p>Therefore, AeroStabilize uses</p>
+        <div class="eq">$$\theta_{des} = \frac{a_{x,des}}{g}$$</div>
+        <p>and</p>
+        <div class="eq">$$\phi_{des} = -\frac{a_{y,des}}{g}.$$</div>
+        <p>This means that a desired acceleration in the world x-direction produces a desired pitch angle.</p>
+        <p>Similarly, a desired acceleration in the world y-direction produces a desired roll angle.</p>
+        <p>Physically, this works because changing roll or pitch tilts the thrust vector.</p>
+        <p>Part of the motor thrust then points horizontally and accelerates the vehicle sideways.</p>
+        <p>In simple terms,</p>
+        <div class="eq">$$\text{Desired Horizontal Acceleration} \rightarrow \text{Desired Roll/Pitch} \rightarrow \text{Tilted Thrust Vector}$$</div>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">04</p><h2>Limiting the commanded attitude</h2></header>
+      <div class="cs-body prose">
+        <p>AeroStabilize limits the commanded roll and pitch angles to</p>
+        <div class="eq">$$\pm 20^\circ.$$</div>
+        <p>The commands are therefore constrained by</p>
+        <div class="eq">$$-20^\circ \le \phi_{des} \le 20^\circ$$</div>
+        <p>and</p>
+        <div class="eq">$$-20^\circ \le \theta_{des} \le 20^\circ.$$</div>
+        <p>This prevents the position controller from requesting excessively large attitudes.</p>
+        <p>Without this limit, a large position error could produce an unrealistically large roll or pitch command.</p>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">05</p><h2>Altitude control</h2></header>
+      <div class="cs-body prose">
+        <p>Vertical motion is handled separately.</p>
+        <p>Unlike horizontal motion, the quadcopter does not need to tilt to move vertically.</p>
+        <p>Instead, altitude is controlled mainly by changing the total thrust.</p>
+        <p>AeroStabilize uses</p>
+        <div class="eq">$$T = mg + K_{p,z}e_z - K_{d,z}v_z.$$</div>
+        <p>The term</p>
+        <div class="eq">$$mg$$</div>
+        <p>provides the nominal thrust required to balance gravity.</p>
+        <p>The proportional term</p>
+        <div class="eq">$$K_{p,z}e_z$$</div>
+        <p>increases or decreases thrust depending on the altitude error.</p>
+        <p>The derivative term</p>
+        <div class="eq">$$-K_{d,z}v_z$$</div>
+        <p>adds damping.</p>
+        <p>Therefore,</p>
+        <div class="eq">$$\text{Altitude Error} \rightarrow \text{Total Thrust } T$$</div>
+        <p>while the horizontal errors mainly determine desired roll and pitch.</p>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">06</p><h2>Step 4: desired attitude to torque commands</h2></header>
+      <div class="cs-body prose">
+        <p>Once the outer position loop has produced desired roll and pitch angles, the inner attitude loop compares them with the current attitude.</p>
+        <p>The attitude errors are</p>
+        <div class="eq">$$e_\phi = \phi_{des} - \phi,$$</div>
+        <div class="eq">$$e_\theta = \theta_{des} - \theta,$$</div>
+        <p>and</p>
+        <div class="eq">$$e_\psi = \psi_{des} - \psi.$$</div>
+        <p>The inner PD controller then calculates rotational torque commands.</p>
+        <p>For roll,</p>
+        <div class="eq">$$\tau_\phi = K_{p,\phi}e_\phi - K_{d,\phi}p.$$</div>
+        <p>For pitch,</p>
+        <div class="eq">$$\tau_\theta = K_{p,\theta}e_\theta - K_{d,\theta}q.$$</div>
+        <p>For yaw,</p>
+        <div class="eq">$$\tau_\psi = K_{p,\psi}e_\psi - K_{d,\psi}r.$$</div>
+        <p>These torque commands cause the quadcopter to rotate toward the desired attitude.</p>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">07</p><h2>The complete cascaded structure</h2></header>
+      <div class="cs-body prose">
+        <p>The complete AeroStabilize controller can therefore be summarized by the following cascaded architecture.</p>
+        <figure class="figure"><img src="../images/from-position-error-to-desired-attitude-cascaded-control/fig-2.png" alt="Cascaded position-and-attitude control architecture: outer position loop and inner attitude loop" loading="lazy"><figcaption>Figure 3: Cascaded position-and-attitude control architecture used in AeroStabilize. The outer loop converts position error into desired horizontal acceleration and attitude commands, while the inner loop generates the rotational torque commands required to reach the desired attitude.</figcaption></figure>
+        <p>The outer position controller does not directly control the motors. Instead, it determines the attitude required to reduce the position error.</p>
+        <p>The inner attitude controller then generates the roll, pitch, and yaw torques required to rotate the vehicle toward that commanded attitude.</p>
+        <p>This structure is called cascaded control because the output of the outer controller becomes the reference command for the inner controller.</p>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">08</p><h2>Why use a cascaded controller?</h2></header>
+      <div class="cs-body prose">
+        <p>The cascaded structure matches the physical behavior of the quadcopter.</p>
+        <p>Horizontal position cannot be changed independently of attitude.</p>
+        <p>To accelerate sideways, the vehicle must first tilt.</p>
+        <p>Therefore, the control problem naturally separates into two layers:</p>
+        <div class="eq">$$\text{Outer Loop: Position Control}$$</div>
+        <p>and</p>
+        <div class="eq">$$\text{Inner Loop: Attitude Control.}$$</div>
+        <p>The outer loop asks:</p>
+        <p><strong>“Which direction should the vehicle accelerate?”</strong></p>
+        <p>The inner loop asks:</p>
+        <p><strong>“Which torques are required to reach that attitude?”</strong></p>
+        <p>This separation makes the controller easier to design and reflects the actual physics of quadcopter flight.</p>
+        <aside class="callout"><p class="callout__label">Engineering Takeaway</p><p>A quadcopter cannot directly generate arbitrary horizontal forces.</p><p>Instead, horizontal position errors are first converted into desired accelerations. Those desired accelerations are converted into roll and pitch commands, which tilt the vehicle’s thrust vector.</p><p>An inner attitude controller then generates the required rotational torques.</p><p>The resulting control chain is</p><div class="eq">$$\text{Position Error} \rightarrow \text{Acceleration} \rightarrow \text{Attitude} \rightarrow \text{Torque}$$</div><p>This cascaded architecture directly follows from the physical relationship between vehicle attitude and thrust direction.</p></aside>
+      </div>
+    </section>
+  </article>
+
+  <nav class="wrap pager" aria-label="More articles">
+    <a href="../coordinate-frames-and-rotation-aerostabilize/"><span class="mono faint">← PREVIOUS</span><strong>Coordinate Frames and Rotation</strong></a>
+    <a href="../thrust-torques-and-motor-mixing/"><span class="mono faint">NEXT →</span><strong>Thrust, Torques, and Motor Mixing</strong></a>
+  </nav>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap mono">
+    <span>© 2026 Kamran Agayev. All rights reserved.</span>
+  </div>
+</footer>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.getElementById('main'),{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)',display:false}]})"></script>
+</body>
+</html>

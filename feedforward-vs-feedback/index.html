@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Feedforward vs Feedback – Kamran Agayev</title>
+  <meta name="description" content="The cascaded controller developed in the previous section uses feedback to correct position and velocity errors.">
+  <link rel="canonical" href="https://kamranaghayev.co/feedforward-vs-feedback/">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://kamranaghayev.co/feedforward-vs-feedback/">
+  <meta property="og:title" content="Feedforward vs Feedback – Kamran Agayev">
+  <meta property="og:description" content="The cascaded controller developed in the previous section uses feedback to correct position and velocity errors.">
+  <meta property="og:image" content="https://kamranaghayev.co/images/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Feedforward vs Feedback – Kamran Agayev">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../" aria-label="Kamran Agayev – home"><span class="brand__mark" aria-hidden="true">KA</span>Kamran Agayev</a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="../#about">About</a>
+      <a href="../#skills">Skills</a>
+      <a href="../#projects">Projects</a>
+      <a href="../#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap page-head">
+    <a class="back mono" href="../expository-webpage/">← Guide contents</a>
+    <p class="mono accent">AEROSTABILIZE THEORY · PART 5 OF 9</p>
+    <h1>Feedforward vs Feedback</h1>
+    <p class="lead">The cascaded controller developed in the previous section uses feedback to correct position and velocity errors.</p>
+  </div>
+
+  <article class="wrap cs">
+    <section class="cs-section cs-section--intro">
+      <div class="cs-body prose">
+        <p>Feedback is essential because it allows the controller to react when the actual motion of the quadcopter differs from the desired motion.</p>
+        <p>However, for trajectory tracking, feedback alone has an important limitation.</p>
+        <p>The controller only reacts after a tracking error has already appeared.</p>
+        <p>Feedforward provides a second source of information.</p>
+        <p>Instead of waiting for an error, it uses knowledge of the desired trajectory to anticipate the acceleration that will be required.</p>
+        <p>In simple terms,</p>
+        <div class="eq">$$\text{Feedback} = \text{react to error}$$</div>
+        <p>while</p>
+        <div class="eq">$$\text{Feedforward} = \text{anticipate required motion}$$</div>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">01</p><h2>Feedback control</h2></header>
+      <div class="cs-body prose">
+        <p>Consider the horizontal x-direction.</p>
+        <p>A feedback-only PD controller can generate a desired acceleration using</p>
+        <div class="eq">$$a_{x,des} = K_{p,x}e_x + K_{d,x}e_{vx},$$</div>
+        <p>where</p>
+        <div class="eq">$$e_x = x_{des} - x$$</div>
+        <p>is the position error and</p>
+        <div class="eq">$$e_{vx} = v_{x,des} - v_x$$</div>
+        <p>is the velocity error.</p>
+        <p>The same idea applies in the y-direction:</p>
+        <div class="eq">$$a_{y,des} = K_{p,y}e_y + K_{d,y}e_{vy}.$$</div>
+        <p>The proportional term reacts to position error, while the derivative term reacts to velocity error.</p>
+        <p>The controller therefore asks:</p>
+        <p><strong>“How far am I from the desired trajectory?”</strong></p>
+        <p>and</p>
+        <p><strong>“How different is my current velocity from the desired velocity?”</strong></p>
+        <p>It then produces a corrective acceleration.</p>
+        <p>This makes feedback very useful for rejecting disturbances and correcting modeling errors.</p>
+        <p>However, the correction only occurs after an error exists.</p>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">02</p><h2>Why feedback alone can lag behind a trajectory</h2></header>
+      <div class="cs-body prose">
+        <p>For a stationary position target, feedback can work very well.</p>
+        <p>For a continuously moving trajectory, however, the situation is different.</p>
+        <p>Consider a curved trajectory.</p>
+        <p>Even if the quadcopter is currently located exactly on the desired path,</p>
+        <div class="eq">$$e_x = 0, \qquad e_y = 0,$$</div>
+        <p>the vehicle may still require horizontal acceleration to remain on that path.</p>
+        <p>A circular or helical trajectory continuously changes direction.</p>
+        <p>Therefore, the quadcopter must continuously generate the corresponding centripetal acceleration.</p>
+        <p>A feedback-only controller does not explicitly know this acceleration in advance.</p>
+        <p>It must first begin to deviate from the trajectory before the resulting error produces a corrective command.</p>
+        <p>This can create tracking lag.</p>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">03</p><h2>Feedforward control</h2></header>
+      <div class="cs-body prose">
+        <p>AeroStabilize improves trajectory tracking by using the acceleration information already available from the reference trajectory.</p>
+        <p>For the helix trajectory, the trajectory generator provides</p>
+        <div class="eq">$$a_{x,ff},\; a_{y,ff},\; a_{z,ff}.$$</div>
+        <p>These terms represent the acceleration that the desired trajectory itself requires.</p>
+        <p>The horizontal acceleration commands are then calculated as</p>
+        <div class="eq">$$a_{x,des} = a_{x,ff} + K_{p,x}e_x + K_{d,x}e_{vx},$$</div>
+        <p>and</p>
+        <div class="eq">$$a_{y,des} = a_{y,ff} + K_{p,y}e_y + K_{d,y}e_{vy}.$$</div>
+        <p>The first term is feedforward:</p>
+        <div class="eq">$$a_{ff}.$$</div>
+        <p>The remaining terms are feedback:</p>
+        <div class="eq">$$K_p e + K_d e_v.$$</div>
+        <p>Therefore,</p>
+        <div class="eq">$$\text{Desired Acceleration} = \text{Feedforward} + \text{Feedback Correction}$$</div>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">04</p><h2>What each part contributes</h2></header>
+      <div class="cs-body prose">
+        <p>The feedforward term answers the question:</p>
+        <p><strong>“What acceleration should the trajectory require right now?”</strong></p>
+        <p>The feedback terms answer the question:</p>
+        <p><strong>“What correction is needed because the actual vehicle is not exactly on the trajectory?”</strong></p>
+        <p>This gives the controller two complementary mechanisms.</p>
+        <p>Feedforward provides the nominal motion required by the trajectory.</p>
+        <p>Feedback corrects deviations caused by initial error, disturbances, modeling uncertainty, or imperfect tracking.</p>
+        <p>In simple terms,</p>
+        <div class="eq">$$\text{Feedforward} \rightarrow \text{planned motion}$$</div>
+        <div class="eq">$$\text{Feedback} \rightarrow \text{error correction}$$</div>
+        <p>The two methods are therefore not competitors.</p>
+        <p>They work together.</p>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">05</p><h2>Feedforward ultimately changes the desired attitude</h2></header>
+      <div class="cs-body prose">
+        <p>The desired horizontal accelerations are converted into desired roll and pitch angles using the same relationship introduced in the cascaded controller:</p>
+        <div class="eq">$$\theta_{des} = \frac{a_{x,des}}{g},$$</div>
+        <div class="eq">$$\phi_{des} = -\frac{a_{y,des}}{g}.$$</div>
+        <p>Because the feedforward acceleration is included inside \(a_{x,des}\) and \(a_{y,des}\), it directly influences the desired attitude.</p>
+        <p>For example, if the desired trajectory requires acceleration in the positive x-direction, the feedforward term immediately produces the corresponding pitch command.</p>
+        <p>The vehicle therefore begins tilting before a large position error develops.</p>
+        <p>The control chain becomes</p>
+        <div class="eq">$$\text{Trajectory Acceleration} + \text{Feedback Correction} \rightarrow \text{Desired Acceleration} \rightarrow \text{Desired Attitude}$$</div>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">06</p><h2>Example: tracking a curved trajectory</h2></header>
+      <div class="cs-body prose">
+        <p>Consider a quadcopter following a curved trajectory.</p>
+        <p>At one instant, the vehicle may be exactly on the desired path and have almost zero position error.</p>
+        <p>A feedback-only controller would therefore produce little corrective acceleration.</p>
+        <p>However, the trajectory may require the vehicle to begin changing direction immediately.</p>
+        <p>The feedforward term already contains this required acceleration.</p>
+        <p>As a result, the controller can command the necessary roll or pitch angle without waiting for a significant tracking error to appear.</p>
+        <p>This is especially useful for circular, helical, and other continuously curved trajectories.</p>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">07</p><h2>AeroStabilize implementation</h2></header>
+      <div class="cs-body prose">
+        <p>In the AeroStabilize helix simulation, the desired trajectory provides position, velocity, and acceleration:</p>
+        <div class="eq">$$x_{des},\; y_{des},\; z_{des},$$</div>
+        <div class="eq">$$v_{x,des},\; v_{y,des},\; v_{z,des},$$</div>
+        <p>and</p>
+        <div class="eq">$$a_{x,ff},\; a_{y,ff},\; a_{z,ff}.$$</div>
+        <p>The controller first calculates the tracking errors</p>
+        <div class="eq">$$e_x = x_{des} - x, \qquad e_y = y_{des} - y, \qquad e_z = z_{des} - z,$$</div>
+        <p>and</p>
+        <div class="eq">$$e_{vx} = v_{x,des} - v_x, \qquad e_{vy} = v_{y,des} - v_y, \qquad e_{vz} = v_{z,des} - v_z.$$</div>
+        <p>The horizontal feedforward and feedback terms are then combined:</p>
+        <div class="eq">$$a_{x,des} = a_{x,ff} + K_{p,x}e_x + K_{d,x}e_{vx},$$</div>
+        <div class="eq">$$a_{y,des} = a_{y,ff} + K_{p,y}e_y + K_{d,y}e_{vy}.$$</div>
+        <p>These acceleration commands are converted into the desired attitude:</p>
+        <div class="eq">$$\theta_{des} = \frac{a_{x,des}}{g}, \qquad \phi_{des} = -\frac{a_{y,des}}{g}.$$</div>
+        <p>The remainder of the cascaded controller then operates exactly as before.</p>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">08</p><h2>The complete concept</h2></header>
+      <div class="cs-body prose">
+        <p>The difference between feedback-only control and feedforward-assisted control can be summarized as</p>
+        <div class="eq">$$\text{Feedback Only: Error} \rightarrow \text{Correction}$$</div>
+        <p>while</p>
+        <div class="eq">$$\text{Feedforward + Feedback: Known Required Motion} + \text{Error Correction}$$</div>
+        <p>Feedforward improves tracking because the controller does not need to rely entirely on tracking error to determine how the vehicle should move.</p>
+        <p>Feedback remains essential because the mathematical model and reference trajectory cannot predict every real or simulated disturbance.</p>
+        <aside class="callout"><p class="callout__label">Engineering Takeaway</p><p>Feedback corrects errors after they appear, while feedforward uses knowledge of the desired trajectory to anticipate the motion required to follow it.</p><p>In AeroStabilize, trajectory acceleration is added directly to the PD feedback correction:</p><div class="eq">$$a_{des} = a_{ff} + K_p e + K_d e_v$$</div><p>The feedforward term provides the nominal acceleration required by the trajectory, while the feedback terms correct deviations from that trajectory.</p><p>For continuously curved paths such as the helix, this allows the vehicle to begin tilting in the required direction before a large tracking error develops.</p></aside>
+      </div>
+    </section>
+  </article>
+
+  <nav class="wrap pager" aria-label="More articles">
+    <a href="../thrust-torques-and-motor-mixing/"><span class="mono faint">← PREVIOUS</span><strong>Thrust, Torques, and Motor Mixing</strong></a>
+    <a href="../disturbance-rejection-and-steady-state-error/"><span class="mono faint">NEXT →</span><strong>Disturbance Rejection and Steady-State Error</strong></a>
+  </nav>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap mono">
+    <span>© 2026 Kamran Agayev. All rights reserved.</span>
+  </div>
+</footer>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.getElementById('main'),{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)',display:false}]})"></script>
+</body>
+</html>

@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Multitasking Embedded System – Kamran Agayev</title>
+  <meta name="description" content="An STM32-based real-time application running four concurrent FreeRTOS tasks — featuring interrupt-driven input handling, mutex synchronization, UART…">
+  <link rel="canonical" href="https://kamranaghayev.co/multitasking-embedded-system/">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://kamranaghayev.co/multitasking-embedded-system/">
+  <meta property="og:title" content="Multitasking Embedded System – Kamran Agayev">
+  <meta property="og:description" content="An STM32-based real-time application running four concurrent FreeRTOS tasks — featuring interrupt-driven input handling, mutex synchronization, UART…">
+  <meta property="og:image" content="https://kamranaghayev.co/images/projects/multitasking-embedded-system.jpg">
+  <meta property="og:image:width" content="960">
+  <meta property="og:image:height" content="600">
+  <meta property="og:image:alt" content="Multitasking Embedded System – Kamran Agayev">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../" aria-label="Kamran Agayev – home"><span class="brand__mark" aria-hidden="true">KA</span>Kamran Agayev</a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="../#about">About</a>
+      <a href="../#skills">Skills</a>
+      <a href="../#projects">Projects</a>
+      <a href="../#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap page-head page-head--split">
+    <div class="page-head__text">
+      <a class="back mono" href="../#projects">← All projects</a>
+      <p class="mono accent">RTOS · MICROCONTROLLERS</p>
+      <h1>Multitasking Embedded System</h1>
+      <p class="lead">An STM32-based real-time application running four concurrent FreeRTOS tasks — featuring interrupt-driven input handling, mutex synchronization, UART logging, and per-task CPU utilization monitoring.</p>
+      <ul class="chips"><li>STM32F407</li><li>FreeRTOS</li><li>ARM Cortex-M4</li><li>UART / GPIO</li><li>Interrupts &amp; Mutexes</li></ul>
+    </div>
+    <div class="page-head__media">
+      <figure class="figure figure--hero"><img src="../images/multitasking-embedded-system/IMG_8243-1.jpg" alt="STM32F407 Discovery board connected to a laptop running the FreeRTOS multitasking project" width="1320" height="966" decoding="async"><figcaption>Hardware setup — STM32F407 Discovery board connected to a laptop for live UART monitoring.</figcaption></figure>
+    </div>
+  </div>
+
+  <article class="wrap cs">
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">01</p><h2>Overview</h2></header>
+      <div class="cs-body prose">
+        <p>For this project I decided to run four concurrent FreeRTOS tasks run on a single STM32F407 microcontroller: one controls an LED with an adjustable blink interval, one logs system information over UART, one processes user button events, and one monitors CPU utilization and task execution statistics.</p>
+        <p>My goal was to gain a better understanding of how FreeRTOS manages multiple tasks in an embedded system. The application separates interrupt-level processing from task-level execution, uses a mutex to protect shared data, and provides visibility into task scheduling and CPU usage during operation.</p>
+        <div class="box"><p class="box__label">Technical highlights</p><ul><li><strong>STM32F407VG</strong> microcontroller with ARM Cortex-M4 running at 84 MHz</li><li><strong>FreeRTOS</strong> with four application tasks and preemptive scheduling</li><li><strong>EXTI0 interrupt</strong> for button input with 250 ms software debouncing</li><li><strong>Mutex synchronization</strong> for the shared LED blink interval</li><li><strong>USART2</strong> at 115200 baud for live debugging and runtime statistics</li><li><strong>TIM2</strong> 32-bit free-running counter at 100 kHz for per-task CPU monitoring</li></ul></div>
+        <figure class="figure"><img src="../images/multitasking-embedded-system/Screenshot-2026-10-22-064044.jpg" alt="System architecture diagram: FreeRTOS tasks, shared state, synchronization, runtime-statistics timer, GPIO, UART, and interrupt handling on the STM32F407VG" width="1189" height="753" loading="lazy" decoding="async"><figcaption>System architecture — FreeRTOS tasks, shared state, synchronization, runtime-statistics timer, GPIO, UART, and interrupt handling on the STM32F407VG.</figcaption></figure>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">02</p><h2>Task design</h2></header>
+      <div class="cs-body prose">
+        <p>The application consists of four FreeRTOS tasks, each responsible for a specific function.</p>
+        <div class="box-grid"><div class="box"><p><strong>LED Task</strong> — Reads the shared blink interval using a mutex and toggles the orange LED on GPIO PD13.</p></div><div class="box"><p><strong>Logging Task</strong> — Reports the current LED blink interval over UART every 500 ms. Additional UART transmissions generate CPU load for runtime analysis.</p></div><div class="box"><p><strong>Button Task</strong> — Checks a flag set by the EXTI interrupt and updates the shared blink interval using a mutex.</p></div><div class="box"><p><strong>Monitor Task</strong> — Calculates per-task CPU usage from FreeRTOS runtime counters and reports system statistics every two seconds.</p></div></div>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">03</p><h2>Task synchronization &amp; interrupt handling</h2></header>
+      <div class="cs-body prose">
+        <h3>Mutex synchronization</h3>
+        <p>The LED, Logging, and Button tasks share a global variable called <code>led_blink_interval</code>. Since multiple tasks access this variable, I implemented a mutex (<code>ledIntervalMutex</code>) to prevent race conditions.</p>
+        <p>Without proper synchronization, one task could access shared data while another task is modifying it. The mutex ensures that only one task at a time can access the protected section of code.</p>
+        <h3>Interrupt handling</h3>
+        <p>For button input, I configured an external interrupt (EXTI) on GPIO PA0. When a button press is detected, the interrupt handler checks a 250 ms debounce interval before setting a flag.</p>
+        <p>The Button Task periodically checks this flag and updates the LED blink interval when a valid press has been registered.</p>
+        <aside class="callout"><p class="callout__label">DESIGN DECISION</p><p>I chose to keep the interrupt handler short and perform the main processing inside the Button Task. This separates interrupt handling from application logic and avoids unnecessary work inside the ISR.</p></aside>
+        <figure class="figure"><img src="../images/multitasking-embedded-system/fig-1.png" alt="Code snippet: reading led_blink_interval inside osMutexWait and osMutexRelease" loading="lazy"><figcaption>Mutex Protection</figcaption></figure>
+        <figure class="figure"><img src="../images/multitasking-embedded-system/fig-2.png" alt="Code snippet: Button Task checking interrupt_triggered and updating led_blink_interval under mutex" loading="lazy"><figcaption>Deferred Interrupt Processing</figcaption></figure>
+        <figure class="figure"><img src="../images/multitasking-embedded-system/fig-3.png" alt="Code snippet: EXTI handler with 250 ms debounce window setting interrupt_triggered" loading="lazy"></figure>
+        <figure class="figure"><img src="../images/multitasking-embedded-system/Screenshot-2026-08-28-102509-1-e1792777157610.png" alt="Live UART runtime report and CPU usage distribution captured during system operation" width="690" height="553" loading="lazy" decoding="async"></figure>
+        <div class="stats"><div class="stat"><strong>7%</strong><span>CPU Utilization<small>93% idle time</small></span></div><div class="stat"><strong>4</strong><span>Application Tasks<small>LED / Logging / Button / Monitor</small></span></div><div class="stat"><strong>100 kHz</strong><span>Runtime Timer<small>TIM2, 32-bit counter</small></span></div></div>
+        <p>During testing, the system reported approximately 7% CPU utilization. I also tested the button input multiple times and observed that the LED blink interval changed while logging and monitoring continued running.</p>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">04</p><h2>What I learned</h2></header>
+      <div class="cs-body prose">
+        <p>This project helped me better understand how an RTOS works in practice. Before building it, I mostly thought about multitasking at a high level. Implementing the tasks, shared data protection, and CPU monitoring made those ideas much more concrete.</p>
+        <p>One of the most useful things I learned was how to separate interrupt handling from task-level processing. Instead of doing too much work inside the ISR, I kept it short and let the Button Task handle the actual update. That showed me why deferred interrupt processing is a common pattern in embedded systems.</p>
+        <p>This project also reinforced a few practical lessons for me: keep ISRs short, protect shared data explicitly, and measure system behavior instead of assuming it. Overall, it gave me a stronger foundation in RTOS-based embedded design and made me more comfortable working with real-time firmware concepts.</p>
+        <p class="link-row"><a class="btn" href="https://github.com/kamr1n9/STM32-FreeRTOS-Multitasking" target="_blank" rel="noopener">View on GitHub</a></p>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">05</p><h2>Video</h2></header>
+      <div class="cs-body prose">
+        <figure class="figure"><div class="embed"><iframe src="https://drive.google.com/file/d/1oXUmiNnFeP4cX7Pn2_nkjcvk8thcreMu/preview" title="Multitasking Embedded System — test video" loading="lazy" allow="autoplay; fullscreen" allowfullscreen></iframe></div></figure>
+      </div>
+    </section>
+  </article>
+
+  <nav class="wrap pager" aria-label="More projects">
+    <a href="../aerostabilize/"><span class="mono faint">← PREVIOUS</span><strong>AeroStabilize</strong></a>
+    <a href="../autonomous-indoor-mapping-rover/"><span class="mono faint">NEXT →</span><strong>Indoor Mapping Rover</strong></a>
+  </nav>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap mono">
+    <span>© 2026 Kamran Agayev. All rights reserved.</span>
+  </div>
+</footer>
+</body>
+</html>
