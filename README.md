@@ -39,6 +39,13 @@ Then open http://localhost:8000.
 
 ## Deployment
 
-Every push to `main` is live on https://kamranaghayev.co about a minute later.
-DNS is managed at GoDaddy: four A records for `@` (185.199.108.153, 185.199.109.153,
-185.199.110.153, 185.199.111.153) and a CNAME record `www` → `kamr1n9.github.io`.
+Every push to `main` is live on https://kamranaghayev.co about a minute later. If a change
+to CSS or images does not show up, purge the cache in Cloudflare (Caching → Configuration →
+Purge Everything).
+
+- **Domain:** registered at GoDaddy, with its nameservers pointing to Cloudflare.
+- **DNS and HTTPS:** Cloudflare (Free plan). Four proxied A records for `@` (185.199.108.153,
+  185.199.109.153, 185.199.110.153, 185.199.111.153) and a proxied CNAME `www` → `kamr1n9.github.io`.
+  SSL/TLS mode is **Full**, with "Always Use HTTPS" on.
+- **GitHub Pages:** custom domain `kamranaghayev.co`. "Enforce HTTPS" stays off there because
+  Cloudflare handles HTTPS.
