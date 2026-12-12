@@ -196,13 +196,20 @@ p { margin: 0; }
   font-size: 14px; font-weight: 600; line-height: 1; color: var(--ink);
   box-shadow: 0 4px 12px -4px rgba(15, 23, 42, .4);
 }
-.card:hover { color: var(--ink); }
-.card:hover .card__media, .card:focus-visible .card__media {
+/* Aktiv-Zustand: Hover mit Maus, Tastatur-Fokus oder auf Touch-Geräten .is-inview
+   (js/card-video.js setzt die Klasse, solange das Kartenbild durch die Bildschirmmitte scrollt) */
+.card:focus-visible .card__media, .card.is-inview .card__media {
   transform: translateY(-3px); box-shadow: 0 10px 24px -12px rgba(15, 23, 42, .35);
 }
-.card:hover .card__media::before, .card:hover .card__media::after,
-.card:focus-visible .card__media::before, .card:focus-visible .card__media::after { opacity: 1; transform: none; }
-.card:hover h3 { color: var(--accent); }
+.card:focus-visible .card__media::before, .card:focus-visible .card__media::after,
+.card.is-inview .card__media::before, .card.is-inview .card__media::after { opacity: 1; transform: none; }
+.card.is-inview h3 { color: var(--accent); }
+/* Hover nur mit echter Maus – sonst bleibt der Effekt auf Handys nach dem Antippen hängen */
+@media (hover: hover) {
+  .card:hover .card__media { transform: translateY(-3px); box-shadow: 0 10px 24px -12px rgba(15, 23, 42, .35); }
+  .card:hover .card__media::before, .card:hover .card__media::after { opacity: 1; transform: none; }
+  .card:hover h3 { color: var(--accent); }
+}
 .card h3 { margin-top: 4px; font-size: 20px; font-weight: 600; letter-spacing: -0.015em; }
 /* Hinweis hinter dem Titel laufender Projekte, z. B. "(Ongoing)" */
 .card__status { font-weight: 400; color: var(--faint); white-space: nowrap; }
@@ -211,7 +218,7 @@ p { margin: 0; }
 .card--ongoing .card__img { border-style: dashed; border-color: var(--line-2); }
 @media (prefers-reduced-motion: reduce) {
   .card__media, .card__media::before, .card__media::after { transition: none; }
-  .card:hover .card__media, .card:focus-visible .card__media { transform: none; }
+  .card:hover .card__media, .card:focus-visible .card__media, .card.is-inview .card__media { transform: none; }
 }
 
 /* ---------- Skills ---------- */
