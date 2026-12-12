@@ -82,25 +82,28 @@ Zeigt der Browser trotz Änderungen den alten Stand (gespeicherte Dateien eines 
 demselben Port), einen anderen Port nehmen, z. B. `python -m http.server 8123` →
 <http://localhost:8123>, und mit **Strg + F5** neu laden.
 
-## Auf GitHub Pages veröffentlichen
+## Online (GitHub Pages)
 
-1. Auf GitHub ein neues **öffentliches** Repository anlegen, z. B. `portfolio`.
-2. Alle Dateien dieses Ordners hochladen (Web: *Add file → Upload files*, oder per Git).
-3. Im Repository: **Settings → Pages → Build and deployment**:
-   *Source* = "Deploy from a branch", *Branch* = `main`, Ordner `/ (root)` → **Save**.
-4. Unter **Custom domain** `kamranaghayev.co` eintragen (die Datei `CNAME` macht das schon) → **Save**.
-5. Bei deinem **Domain-Anbieter** die DNS-Einträge ändern (alte Einträge zum bisherigen Hoster löschen):
+Die Seite liegt im Repository **kamr1n9/kamr1n9.github.io** (Branch `main`) und ist unter
+https://kamranaghayev.co erreichbar. Jede Änderung, die nach `main` hochgeladen wird, ist nach
+etwa einer Minute online:
 
-   | Typ   | Name  | Wert                  |
-   |-------|-------|-----------------------|
-   | A     | @     | 185.199.108.153       |
-   | A     | @     | 185.199.109.153       |
-   | A     | @     | 185.199.110.153       |
-   | A     | @     | 185.199.111.153       |
-   | CNAME | www   | kamr1n9.github.io     |
+```powershell
+git add -A
+git commit -m "Kurze Beschreibung der Änderung"
+git push
+```
 
-   Falls die Domain gerade die Nameserver des alten Hosters nutzt, zuerst beim Registrar auf
-   dessen eigene Nameserver (oder Cloudflare) umstellen, sonst greifen die Einträge nicht.
-6. Nach dem DNS-Update (wenige Minuten bis 24 h) in **Settings → Pages** "Enforce HTTPS" aktivieren.
+**Domain:** gekauft bei GoDaddy, DNS ebenfalls bei GoDaddy (Nameserver ns53/ns54.domaincontrol.com).
+Einträge unter *GoDaddy → Domain → DNS → DNS Records*:
 
-Erst wenn die neue Seite läuft, das alte WordPress-Hosting kündigen.
+| Typ   | Name  | Wert              |
+|-------|-------|-------------------|
+| A     | @     | 185.199.108.153   |
+| A     | @     | 185.199.109.153   |
+| A     | @     | 185.199.110.153   |
+| A     | @     | 185.199.111.153   |
+| CNAME | www   | kamr1n9.github.io |
+
+Die Datei `CNAME` (Inhalt `kamranaghayev.co`) muss im Repository bleiben. HTTPS wird unter
+*Repository → Settings → Pages → Enforce HTTPS* erzwungen.
