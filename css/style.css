@@ -122,14 +122,14 @@ p { margin: 0; }
 /* Profilbild klein links neben dem Namen; bei wenig Platz rutscht der Name darunter */
 .hero__id { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; }
 .hero__name { flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
-.hero h1 { font-size: clamp(40px, 4.2vw, 60px); line-height: 1.02; letter-spacing: -0.035em; font-weight: 700; }
+.hero h1 { font-size: clamp(36px, 3.75vw, 54px); line-height: 1.02; letter-spacing: -0.035em; font-weight: 700; }
 .hero__lead { font-size: clamp(18px, 1.6vw, 21px); line-height: 1.5; color: var(--ink-2); max-width: 620px; }
 .hero__actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 4px; }
 .hero__links { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 0; }
 .hero__links a { color: var(--muted); }
 /* Profilbild: rund, Gesicht sollte mittig im Foto sein */
 .hero__photo {
-  flex: 0 0 auto; width: 136px; height: 136px; object-fit: cover;
+  flex: 0 0 auto; width: 120px; height: 120px; object-fit: cover;
   border-radius: 50%; border: 1px solid var(--line); background: var(--tile);
 }
 
@@ -145,12 +145,18 @@ p { margin: 0; }
   gap: 12px; margin-bottom: 40px;
 }
 .section h2 { font-size: clamp(32px, 3.2vw, 40px); font-weight: 700; }
+/* Kleines oranges Label über der Überschrift (wie "CONTACT" unten) */
+.section__head--stack { flex-direction: column; align-items: flex-start; gap: 16px; }
 
 /* ---------- Projektkarten ---------- */
-/* Zwei Karten pro Reihe (große Fotos); auf schmalen Bildschirmen eine */
+/* Drei Karten pro Reihe; Bild und Text darunter sind immer gleich breit.
+   Tablet: zwei pro Reihe, Handy: eine */
 .grid {
-  display: grid; gap: 56px 64px;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  display: grid; gap: 48px 40px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+@media (max-width: 1000px) {
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 700px) {
   .grid { grid-template-columns: minmax(0, 1fr); gap: 48px; }
@@ -196,7 +202,9 @@ p { margin: 0; }
 .card:hover .card__media::before, .card:hover .card__media::after,
 .card:focus-visible .card__media::before, .card:focus-visible .card__media::after { opacity: 1; transform: none; }
 .card:hover h3 { color: var(--accent); }
-.card h3 { margin-top: 4px; font-size: 22px; font-weight: 600; letter-spacing: -0.015em; }
+.card h3 { margin-top: 4px; font-size: 20px; font-weight: 600; letter-spacing: -0.015em; }
+/* Hinweis hinter dem Titel laufender Projekte, z. B. "(Ongoing)" */
+.card__status { font-weight: 400; color: var(--faint); white-space: nowrap; }
 .card p { font-size: 16px; line-height: 1.55; color: var(--muted); }
 .card .specs { color: var(--faint); }
 .card--ongoing .card__img { border-style: dashed; border-color: var(--line-2); }
@@ -464,8 +472,8 @@ p { margin: 0; }
     grid-template-areas: "photo name" "label label"; gap: 18px 18px; align-items: center;
   }
   .hero__name { display: contents; }
-  .hero__photo { grid-area: photo; width: 92px; height: 92px; }
-  .hero h1 { grid-area: name; font-size: 34px; }
+  .hero__photo { grid-area: photo; width: 84px; height: 84px; }
+  .hero h1 { grid-area: name; font-size: 31px; }
   .hero__name > p { grid-area: label; }
   .section { padding-top: 72px; }
   .site-header .wrap { flex-direction: column; align-items: flex-start; gap: 12px; }
