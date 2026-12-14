@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Lateral Rapid Diagnostic Machine – Kamran Agayev</title>
-  <meta name="description" content="A portable, automated platform for reading lateral-flow diagnostic tests — controlled LED illumination, image acquisition, mechanical positioning, and a…">
+  <meta name="description" content="A portable, automated platform for reading multiplexed lateral-flow diagnostic tests — one test strip, several diseases — with LED illumination, imaging and…">
   <link rel="canonical" href="https://kamranaghayev.co/lateral-rapid-diagnostic-machine/">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://kamranaghayev.co/lateral-rapid-diagnostic-machine/">
   <meta property="og:title" content="Lateral Rapid Diagnostic Machine – Kamran Agayev">
-  <meta property="og:description" content="A portable, automated platform for reading lateral-flow diagnostic tests — controlled LED illumination, image acquisition, mechanical positioning, and a…">
+  <meta property="og:description" content="A portable, automated platform for reading multiplexed lateral-flow diagnostic tests — one test strip, several diseases — with LED illumination, imaging and…">
   <meta property="og:image" content="https://kamranaghayev.co/images/projects/lateral-rapid-diagnostic-machine.jpg">
   <meta property="og:image:width" content="960">
   <meta property="og:image:height" content="600">
@@ -42,7 +42,7 @@
       <a class="back mono" href="../#projects">← All projects</a>
       <p class="mono accent">SENIOR CAPSTONE · EMBEDDED HARDWARE</p>
       <h1>Lateral Rapid Diagnostic Machine</h1>
-      <p class="lead">A portable, automated platform for reading lateral-flow diagnostic tests — controlled LED illumination, image acquisition, mechanical positioning, and a Raspberry Pi running machine-learning classification, built as a full multidisciplinary system.</p>
+      <p class="lead">A portable, automated platform for reading multiplexed lateral-flow diagnostic tests — one test strip, several diseases — combining controlled LED illumination, image acquisition, mechanical positioning, and a Raspberry Pi running machine-learning classification, built as a full multidisciplinary system.</p>
       <ul class="chips"><li>Custom PCB</li><li>Boost Converter</li><li>Raspberry Pi 4</li><li>MOSFET LED Driver</li><li>MATLAB Analysis</li></ul>
     </div>
     <div class="page-head__media">
@@ -54,27 +54,117 @@
     <section class="cs-section">
       <header class="cs-head"><p class="cs-num mono">01</p><h2>Overview</h2></header>
       <div class="cs-body prose">
-        <p>A team project combining LED illumination, imaging, mechanical positioning, Raspberry Pi processing, and ML-based classification into one diagnostic instrument.</p>
+        <aside class="callout"><p class="callout__label">MY CONTRIBUTION</p><ul><li>Designed and fabricated the custom power and LED-control PCB: 5 V → ~24 V boost converter and PWM-dimmed MOSFET LED driver.</li><li>Brought up and validated the board across 20 measured operating points, with 78.9 % peak boost-converter efficiency.</li><li>Integrated it with the Raspberry Pi, camera workflow, and LED illumination, and wrote the encoder brightness control and push-button camera trigger.</li></ul></aside>
+        <p>Most rapid tests, like the ones used during the COVID-19 pandemic, detect a single disease. The L.R.D.M. reads a multiplexed lateral flow assay (LFA) developed in Prof. Kimberly Hamad-Schifferli’s lab: once the sample has flowed along the strip, a color pattern shows which of several diseases is present. The device photographs the strip under controlled lighting, classifies the pattern with machine learning, and shows the result on a touchscreen — only the strip is replaced, the instrument itself is reused.</p>
+        <p>The first development stage covered one disease class with three sub-types; the long-term goal was six to eight classes.</p>
+        <p>A six-person senior capstone project (Fall 2025 – Spring 2026) combining LED illumination, imaging, mechanical positioning, Raspberry Pi processing, and ML-based classification into one diagnostic instrument.</p>
         <p>My responsibility was the electronic hardware end to end: custom PCB development, power conversion, Raspberry Pi interfacing, hardware validation, system integration, and the specific software functions needed to drive the hardware.</p>
         <ul class="chips"><li>Custom PCB Design</li><li>Power Electronics</li><li>Pi Interfacing</li><li>Bring-Up &amp; Validation</li><li>Embedded Control</li></ul>
       </div>
     </section>
     <section class="cs-section">
-      <header class="cs-head"><p class="cs-num mono">02</p><h2>Why this project</h2></header>
+      <header class="cs-head"><p class="cs-num mono">02</p><h2>Project scope</h2></header>
+      <div class="cs-body prose">
+        <p>The team split the instrument into five subsystems, each with a measurable success criterion. The PCB was my part; teammates owned machine learning, image capture, the mechanical design, and the user interface.</p>
+        <div class="box"><p class="box__label">Five subsystems and their success criteria</p><ul><li><strong>PCB development (my part)</strong> — custom board integrated with the Raspberry Pi and LEDs; stable power within ±5 % voltage variation and consistent LED current.</li><li><strong>Machine-learning algorithm</strong> — a convolutional neural network trained with TensorFlow; at least 85 % classification accuracy on the test dataset.</li><li><strong>Automated image capture</strong> — scripted capture with the Raspberry Pi HQ camera; images of at least 256 × 256 pixels with no more than 5 % distortion.</li><li><strong>Mechanical system with slider</strong> — a horizontal slider that holds the LFA in place for consistent imaging; ±1 mm positional repeatability across 20 tests.</li><li><strong>Diagnostic pipeline with user testing</strong> — PCB, camera, and ML output integrated for real-time diagnosis; a result in under 5 seconds per test at 90 % accuracy or better.</li></ul></div>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">03</p><h2>From cardboard to enclosure</h2></header>
+      <div class="cs-body prose">
+        <p>The team started with a cardboard prototype, so data collection could begin while the enclosure and the PCB were still being designed.</p>
+        <ol class="pipeline"><li><strong>Cardboard prototype</strong><span>Matte black background, Raspberry Pi HQ camera, and an LED ring — a fixed setup for the first image captures.</span></li><li><strong>Optics tuning</strong><span>Camera moved to 12 in above the strip for sharp focus; lens stopped down from f/1.4 to f/5.6 to remove chromatic aberration at the strip edges, with brighter LED illumination making up for the lost light.</span></li><li><strong>Dataset</strong><span>Hand-colored test strips simulated the first classes; Bash scripts captured a 1,500-image 4K dataset into folders by class and iteration.</span></li><li><strong>Data pipeline</strong><span>4K images quickly filled the Raspberry Pi’s SD card, so files were moved to a server over SCP; a Python/OpenCV step removes the background before training.</span></li><li><strong>3D-printed enclosure</strong><span>Printed iterations with a slider drawer that holds the strip in a fixed position and mounts for the LED lighting; the full-size base plate needed the largest printer in the makerspace.</span></li><li><strong>Integration</strong><span>Raspberry Pi, camera, touchscreen, LED illumination, and the custom PCB brought together in the printed enclosure.</span></li></ol>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">04</p><h2>Why this project</h2></header>
       <div class="cs-body prose">
         <p>I wanted electronics that had to operate as part of a complete multidisciplinary system, not as an isolated circuit — the PCB needed to work together with the Raspberry Pi, camera, illumination, mechanical components, power supplies, and software, so electrical, imaging, and mechanical constraints all shaped the final design.</p>
         <ol class="steps" style="--cols: 6"><li><span class="mono">01</span>Requirements</li><li><span class="mono">02</span>PCB design</li><li><span class="mono">03</span>Fabrication</li><li><span class="mono">04</span>Bring-up</li><li><span class="mono">05</span>Integration</li><li><span class="mono">06</span>Validation</li></ol>
       </div>
     </section>
     <section class="cs-section">
-      <header class="cs-head"><p class="cs-num mono">03</p><h2>System architecture</h2></header>
+      <header class="cs-head"><p class="cs-num mono">05</p><h2>System architecture</h2></header>
       <div class="cs-body prose">
         <p>A Raspberry Pi 4 is the central processing platform, interfacing the camera, touchscreen, mechanical positioning system, image-processing software, and the custom PCB, which sits between the Pi and the LED illumination system and also handles user-input control.</p>
+        <!-- Systemdiagramm: Farben = Werte aus :root in css/style.css (Akzent = meine Platine) -->
+        <figure class="figure" style="max-width: 460px">
+          <svg viewBox="0 0 424 488" width="100%" role="img" aria-labelledby="lrdm-sys-title lrdm-sys-desc" style="display: block">
+            <title id="lrdm-sys-title">L.R.D.M. system overview</title>
+            <desc id="lrdm-sys-desc">A 5 V USB-C supply feeds the custom PCB. On the PCB, a boost converter makes 24 V and a MOSFET driver dims the LED strip with a PWM signal from the Raspberry Pi 4. The rotary encoder and photo button on the PCB send their signals to the Pi. The LED strip lights the LFA test strip in the slider drawer, the HQ camera photographs it, and the Pi classifies the image and shows the diagnosis on the touchscreen.</desc>
+            <defs>
+              <marker id="lrdm-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#94a3b8"/></marker>
+            </defs>
+            <rect x="0.5" y="0.5" width="423" height="487" rx="10" fill="#f8fafc" stroke="#e2e8f0"/>
+            <g fill="none" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#lrdm-arrow)">
+              <path d="M87 64V95"/>
+              <path d="M87 300V335"/>
+              <path d="M87 388V423"/>
+              <path d="M162 450H261"/>
+              <path d="M337 424V281"/>
+              <path d="M337 176V65"/>
+              <path d="M262 219H151"/>
+              <path d="M150 269H261"/>
+            </g>
+            <g font-size="12" fill="#64748b" text-anchor="middle">
+              <text x="212" y="211">PWM</text>
+              <text x="212" y="287">encoder, button</text>
+              <text x="212" y="442">imaged</text>
+              <text x="95" y="410" text-anchor="start">lights</text>
+              <text x="345" y="356" text-anchor="start">photos</text>
+              <text x="345" y="124" text-anchor="start">diagnosis</text>
+            </g>
+            <g fill="#ffffff" stroke="#cbd5e1" stroke-width="1.25">
+              <rect x="12" y="12" width="150" height="52" rx="10"/>
+              <rect x="262" y="12" width="150" height="52" rx="10"/>
+              <rect x="262" y="176" width="150" height="104" rx="10"/>
+              <rect x="12" y="336" width="150" height="52" rx="10"/>
+              <rect x="12" y="424" width="150" height="52" rx="10"/>
+              <rect x="262" y="424" width="150" height="52" rx="10"/>
+            </g>
+            <rect x="12" y="96" width="150" height="204" rx="10" fill="#c2410c" fill-opacity="0.07" stroke="#c2410c" stroke-width="2"/>
+            <g fill="#ffffff" stroke="#c2410c" stroke-opacity="0.4" stroke-width="1.25">
+              <rect x="24" y="148" width="126" height="42" rx="8"/>
+              <rect x="24" y="198" width="126" height="42" rx="8"/>
+              <rect x="24" y="248" width="126" height="42" rx="8"/>
+            </g>
+            <g text-anchor="middle" fill="#0f172a" font-size="15" font-weight="600">
+              <text x="87" y="34">5 V supply</text>
+              <text x="337" y="34">Touchscreen</text>
+              <text x="87" y="135">Custom PCB</text>
+              <text x="337" y="212">Raspberry Pi 4</text>
+              <text x="87" y="358">LED strip</text>
+              <text x="87" y="446">LFA test strip</text>
+              <text x="337" y="446">HQ camera</text>
+            </g>
+            <g text-anchor="middle" fill="#0f172a" font-size="13" font-weight="600">
+              <text x="87" y="166">Boost converter</text>
+              <text x="87" y="216">MOSFET driver</text>
+              <text x="87" y="266">Rotary encoder</text>
+            </g>
+            <g text-anchor="middle" fill="#475569" font-size="13">
+              <text x="87" y="53">USB-C</text>
+              <text x="337" y="53">7-inch display</text>
+              <text x="337" y="233">capture scripts</text>
+              <text x="337" y="251">ML classification</text>
+              <text x="87" y="377">24 V, PWM-dimmed</text>
+              <text x="87" y="465">in slider drawer</text>
+              <text x="337" y="465">4K images</text>
+            </g>
+            <g text-anchor="middle" fill="#475569" font-size="12">
+              <text x="87" y="182">5 V → 24 V</text>
+              <text x="87" y="232">PWM LED dimming</text>
+              <text x="87" y="282">+ photo button</text>
+            </g>
+            <text x="87" y="116" text-anchor="middle" fill="#c2410c" font-size="11" letter-spacing="1" style="font-family: var(--mono)">MY PART</text>
+          </svg>
+          <figcaption>System overview — my PCB (highlighted) powers and dims the LED strip and passes the encoder and button inputs to the Raspberry Pi.</figcaption>
+        </figure>
         <div class="box"><p class="box__label">Key electrical interfaces</p><ul><li>5 V supply → Custom PCB → 24 V LED supply</li><li>Raspberry Pi → Control signal → PCB → LED system</li><li>Push button → PCB → Raspberry Pi GPIO → Camera capture</li></ul></div>
       </div>
     </section>
     <section class="cs-section">
-      <header class="cs-head"><p class="cs-num mono">04</p><h2>Custom PCB design</h2></header>
+      <header class="cs-head"><p class="cs-num mono">06</p><h2>Custom PCB design</h2></header>
       <div class="cs-body prose">
         <p>The board is the primary electrical interface between the Raspberry Pi and the illumination hardware. Powering the LED strip meant stepping roughly 5 V up to ~24 V, so a dedicated DC–DC boost-converter stage sits directly on the PCB, alongside a MOSFET switching stage that lets a low-power GPIO signal control the higher-power LED load with PWM for adjustable illumination intensity during image capture.</p>
         <div class="fig-grid"><figure class="figure"><img src="../images/lateral-rapid-diagnostic-machine/5DF44240-E33A-4370-BA11-C9C001C713C7-1.jpg" alt="Fabricated PCB with USB-C input, boost inductor, rotary encoder, push button and labeled test points" width="1319" height="1009" loading="lazy" decoding="async"><figcaption>Fabricated PCB: USB-C input, boost inductor, rotary encoder, push button and labeled test points (24 V, 5 V, PWM, encoder).</figcaption></figure><figure class="figure"><img src="../images/lateral-rapid-diagnostic-machine/8E3B5761-6DE8-4D88-B547-C60935361520-1.jpg" alt="PCB under test with measurement probes, connected to the Raspberry Pi running a brightness test script" width="1320" height="1504" loading="lazy" decoding="async"><figcaption>Bring-up: the PCB under test with probes attached while a Raspberry Pi script steps through LED brightness levels.</figcaption></figure></div>
@@ -83,23 +173,21 @@
       </div>
     </section>
     <section class="cs-section">
-      <header class="cs-head"><p class="cs-num mono">05</p><h2>Hardware–software integration</h2></header>
+      <header class="cs-head"><p class="cs-num mono">07</p><h2>Hardware–software integration</h2></header>
       <div class="cs-body prose">
         <p>After fabrication, bring-up covered verifying power and ground connections, applying a controlled input voltage, measuring the boost-converter output, testing the control interfaces, and confirming operation under the actual LED load.</p>
-        <div class="box"><p class="box__label">My software contribution focused on two hardware-interfacing functions:</p><ul><li><strong>Encoder processing</strong> — reading and processing encoder signals on the Raspberry Pi so position feedback could feed the larger system.</li><li><strong>Push-button camera trigger</strong> — Push button → Custom PCB → Raspberry Pi GPIO → Camera capture.</li></ul></div>
+        <div class="box"><p class="box__label">My software contribution focused on two hardware-interfacing functions:</p><ul><li><strong>Rotary-encoder brightness control</strong> — reading the encoder’s A/B signals on the Raspberry Pi so turning the knob adjusts the LED brightness via PWM.</li><li><strong>Push-button camera trigger</strong> — Push button → Custom PCB → Raspberry Pi GPIO → Camera capture.</li></ul></div>
       </div>
     </section>
     <section class="cs-section">
-      <header class="cs-head"><p class="cs-num mono">06</p><h2>Validation &amp; results</h2></header>
+      <header class="cs-head"><p class="cs-num mono">08</p><h2>Validation &amp; results</h2></header>
       <div class="cs-body prose">
         <p>The boost converter was tested across multiple input-voltage and load conditions using a bench power supply and digital multimeter, measuring input/output voltage and current at each operating point, then analyzed in MATLAB using η = (V<sub>out</sub>I<sub>out</sub> / V<sub>in</sub>I<sub>in</sub>) × 100%.</p>
         <div class="stats"><div class="stat"><strong>78.9%</strong><span>Peak boost-converter efficiency<small>within tested operating range</small></span></div><div class="stat"><strong>~24V</strong><span>Boost output<small>from a 5V system supply</small></span></div><div class="stat"><strong>20</strong><span>Measured operating points<small>4 input voltages × 5 load levels</small></span></div></div>
         <figure class="figure"><img src="../images/lateral-rapid-diagnostic-machine/E70188A3-DE37-4991-B55A-F8B7B39F3E98-1.jpg" alt="3D surface chart of measured boost-converter efficiency over input voltage and output current, peaking at 78.9 percent" width="1319" height="706" loading="lazy" decoding="async"><figcaption>Measured boost-converter efficiency across input voltage and output current.</figcaption></figure>
+        <p>Efficiency was measured up to about 0.08 A of output current — light load for a boost converter, where fixed switching and control losses weigh most. The highest efficiency was reached at the highest tested current, so the curve was still rising at the edge of the tested range.</p>
         <aside class="callout"><p>The finished system successfully integrated the custom electronics with the Raspberry Pi, LED illumination, camera workflow, and mechanical hardware. The biggest takeaway: a board is only done once it works inside the complete system.</p></aside>
-        <figure class="figure figure--small"><img src="../images/leadership-public-speaking/poster-presentation-full.jpg" alt="Kamran Agayev presenting the Lateral Rapid Diagnostic Machine poster to visitors" width="1600" height="1507" loading="lazy" decoding="async"><figcaption>Presenting the L.R.D.M. at the senior capstone poster session, Department of Engineering, UMass Boston, Spring 2026 · more on the <a href="../leadership-public-speaking/">Leadership &amp; Public Speaking</a> page.</figcaption></figure>
-        <!-- Link fehlt noch: echte Adresse statt # eintragen -->
-        <p class="link-row"><a class="btn" href="#">View on GitHub</a></p>
-      </div>
+        <figure class="figure figure--small"><img src="../images/leadership-public-speaking/poster-presentation-full.jpg" alt="Kamran Agayev presenting the Lateral Rapid Diagnostic Machine poster to visitors" width="1600" height="1507" loading="lazy" decoding="async"><figcaption>Presenting the L.R.D.M. at the senior capstone poster session, Department of Engineering, UMass Boston, Spring 2026 · more on the <a href="../leadership-public-speaking/">Leadership &amp; Public Speaking</a> page.</figcaption></figure>      </div>
     </section>
   </article>
 
