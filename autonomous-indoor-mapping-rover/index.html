@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Indoor Mapping Rover – Kamran Agayev</title>
-  <meta name="description" content="A portable ROS 2 robotic platform combining LiDAR-based indoor mapping, planned navigation, and camera-based object detection.">
+  <meta name="description" content="A compact ROS 2 rover that maps indoor spaces: LiDAR scans become a 2D occupancy-grid map for route planning, alongside camera-based object detection.">
   <link rel="canonical" href="https://kamranaghayev.co/autonomous-indoor-mapping-rover/">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://kamranaghayev.co/autonomous-indoor-mapping-rover/">
   <meta property="og:title" content="Indoor Mapping Rover – Kamran Agayev">
-  <meta property="og:description" content="A portable ROS 2 robotic platform combining LiDAR-based indoor mapping, planned navigation, and camera-based object detection.">
+  <meta property="og:description" content="A compact ROS 2 rover that maps indoor spaces: LiDAR scans become a 2D occupancy-grid map for route planning, alongside camera-based object detection.">
   <meta property="og:image" content="https://kamranaghayev.co/images/projects/autonomous-indoor-mapping-rover.jpg">
   <meta property="og:image:width" content="960">
   <meta property="og:image:height" content="540">
@@ -40,9 +40,9 @@
   <div class="wrap page-head page-head--split">
     <div class="page-head__text">
       <a class="back mono" href="../#projects">← All projects</a>
-      <p class="mono accent">ROBOTICS · AUTONOMOUS NAVIGATION</p>
+      <p class="mono accent">ROBOTICS · SLAM MAPPING</p>
       <h1>Indoor Mapping Rover</h1>
-      <p class="lead">A portable ROS 2 robotic platform combining LiDAR-based indoor mapping, planned navigation, and camera-based object detection.</p>
+      <p class="lead">A compact ROS 2 rover that maps indoor spaces: LiDAR scans become a 2D occupancy-grid map for route planning, alongside camera-based object detection.</p>
       <ul class="chips"><li>Raspberry Pi 5</li><li>ROS 2</li><li>LiDAR / SLAM</li><li>YOLOv5</li><li>Custom PCB</li></ul>
     </div>
     <div class="page-head__media">
@@ -66,29 +66,94 @@
       <div class="cs-body prose">
         <p>The rover is organized around three interconnected subsystems: <strong>sensing and communication, onboard processing</strong>, and <strong>power and mobility</strong>. A Raspberry Pi 5 running ROS 2 on Ubuntu 22.04 processes LiDAR scan data and camera imagery. A wireless laptop connection enables monitoring and visualization through RViz.</p>
         <p>For mobility, the motor controller drives four DC motors based on motion commands from the onboard system. The prototype architecture also includes a custom power-distribution PCB for onboard electronics.</p>
-        <figure class="figure"><img src="../images/autonomous-indoor-mapping-rover/Raspberry-Pi-Rover-System-Architecture.jpg" alt="System architecture" width="1600" height="939" loading="lazy" decoding="async"><figcaption>Figure 1. Hardware and software architecture showing sensor inputs, ROS 2 processing, motor control, and power distribution.</figcaption></figure>
+        <!-- Systemdiagramm: Farben = Werte aus :root in css/style.css (Akzent = mein Teil) -->
+        <figure class="figure" style="max-width: 460px">
+          <svg viewBox="0 0 424 400" width="100%" role="img" aria-labelledby="rover-sys-title rover-sys-desc" style="display: block">
+            <title id="rover-sys-title">Indoor Mapping Rover system overview</title>
+            <desc id="rover-sys-desc">LiDAR scans and camera images enter ROS 2 on a Raspberry Pi 5 running Ubuntu 22.04. Custom ROS 2 nodes and the message exchange between them, my part, connect SLAM mapping, YOLOv5 object detection and the map saver, which stores the occupancy grid as a PGM image with YAML metadata. A laptop shows the data in RViz over Wi-Fi. The Pi sends drive commands to the motor controller for the four DC motors, and a custom PCB distributes onboard power.</desc>
+            <defs>
+              <marker id="rover-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#94a3b8"/></marker>
+            </defs>
+            <rect x="0.5" y="0.5" width="423" height="399" rx="10" fill="#f8fafc" stroke="#e2e8f0"/>
+            <rect x="12" y="100" width="400" height="196" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.25"/>
+            <g fill="none" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#rover-arrow)">
+              <path d="M74 64V115"/>
+              <path d="M212 64V115"/>
+              <path d="M350 65V115" stroke-dasharray="4 3" marker-start="url(#rover-arrow)"/>
+              <path d="M74 161V183" marker-start="url(#rover-arrow)"/>
+              <path d="M212 161V183" marker-start="url(#rover-arrow)"/>
+              <path d="M350 161V183" marker-start="url(#rover-arrow)"/>
+              <path d="M285 296V335"/>
+              <path d="M74 336V297"/>
+              <path d="M136 362H157"/>
+            </g>
+            <g font-size="12" fill="#64748b">
+              <text x="82" y="94">LaserScan</text>
+              <text x="220" y="94">images</text>
+              <text x="358" y="94">Wi-Fi</text>
+              <text x="293" y="320">drive commands</text>
+              <text x="82" y="320">power</text>
+            </g>
+            <g fill="#ffffff" stroke="#cbd5e1" stroke-width="1.25">
+              <rect x="12" y="12" width="124" height="52" rx="10"/>
+              <rect x="150" y="12" width="124" height="52" rx="10"/>
+              <rect x="288" y="12" width="124" height="52" rx="10"/>
+              <rect x="22" y="184" width="104" height="46" rx="8"/>
+              <rect x="160" y="184" width="104" height="46" rx="8"/>
+              <rect x="298" y="184" width="104" height="46" rx="8"/>
+              <rect x="12" y="336" width="124" height="52" rx="10"/>
+              <rect x="158" y="336" width="254" height="52" rx="10"/>
+            </g>
+            <rect x="22" y="116" width="380" height="44" rx="8" fill="#c2410c" fill-opacity="0.07" stroke="#c2410c" stroke-width="2"/>
+            <g text-anchor="middle" fill="#0f172a" font-size="15" font-weight="600">
+              <text x="74" y="34">LiDAR</text>
+              <text x="212" y="34">Camera</text>
+              <text x="350" y="34">Laptop</text>
+              <text x="212" y="259">Raspberry Pi 5</text>
+              <text x="74" y="358">Custom PCB</text>
+              <text x="285" y="358">Motor controller</text>
+            </g>
+            <g text-anchor="middle" fill="#0f172a" font-size="13" font-weight="600">
+              <text x="212" y="136">Custom ROS 2 nodes · topics</text>
+              <text x="74" y="203">SLAM</text>
+              <text x="212" y="203">YOLOv5</text>
+              <text x="350" y="203">Map saver</text>
+            </g>
+            <g text-anchor="middle" fill="#475569" font-size="13">
+              <text x="74" y="53">2D range scans</text>
+              <text x="212" y="53">image capture</text>
+              <text x="350" y="53">RViz monitoring</text>
+              <text x="212" y="278">ROS 2 · Ubuntu 22.04</text>
+              <text x="74" y="377">onboard power</text>
+              <text x="285" y="377">drives 4 DC motors</text>
+            </g>
+            <g text-anchor="middle" fill="#475569" font-size="12">
+              <text x="74" y="220">scans → map</text>
+              <text x="212" y="220">object detection</text>
+              <text x="350" y="220">PGM + YAML</text>
+            </g>
+            <text x="212" y="152" text-anchor="middle" fill="#c2410c" font-size="11" letter-spacing="1" style="font-family: var(--mono)">MY PART</text>
+          </svg>
+          <figcaption>System overview — my part was the ROS 2 software layer (highlighted): custom nodes and the message exchange between the ROS 2 components.</figcaption>
+        </figure>
       </div>
     </section>
     <section class="cs-section">
       <header class="cs-head"><p class="cs-num mono">03</p><h2>ROS 2, SLAM &amp; navigation</h2></header>
       <div class="cs-body prose">
         <p>ROS 2 coordinates mapping and navigation. LiDAR measurements are published as <strong>LaserScan</strong> data and processed by the SLAM mapping software to estimate the rover's surroundings. The resulting occupancy grid distinguishes open space from obstacles and can be saved for later use.</p>
-        <p>The navigation workflow is based on a previously generated map. A planning algorithm evaluates candidate routes between selected start and destination points, while the motor-control layer translates commands into rover motion. The illustration below introduces the trade-off between a geometrically shorter route and a route that may be easier to traverse; it is a <strong>conceptual visualization</strong>, not a measured output from the robot.</p>
-        <p><strong>Software development contribution</strong>. I implemented ROS 2 nodes as part of the team's robotics software. Node-to-node data exchange and mapping integration are described here as a working draft pending a review of my original implementation details. The mapping log below documents a successful map export with the existing Navigation2 tool.</p>
-        <figure class="figure"><div class="ph ph--note" role="img" aria-label="Image placeholder 03: ROS 2 code screenshot, coming soon"><span class="ph__tag mono">IMAGE PLACEHOLDER 03</span><strong>ROS 2 Code Screenshot (Coming Soon)</strong><span>Planned image: a readable screenshot of ROS 2 source code, clearly labeled as original project work or later extension.</span></div></figure>
-        <figure class="figure"><img src="../images/autonomous-indoor-mapping-rover/image-10-Picsart-AiImageEnhancer.png" alt="Navigation2 map export" width="1246" height="682" loading="lazy" decoding="async"><figcaption>Figure 2. ROS 2 Navigation2 map export: terminal confirmation that the occupancy-grid map was saved as PGM data and YAML metadata.</figcaption></figure>
+        <p>The navigation workflow is based on a previously generated map. A planning algorithm evaluates candidate routes between selected start and destination points, while the motor-control layer translates commands into rover motion.</p>
+        <figure class="figure"><img src="../images/autonomous-indoor-mapping-rover/image-10-Picsart-AiImageEnhancer.png" alt="Terminal output of the Navigation2 map saver: a 30 by 37 cell map at 0.05 m per pixel saved as map_02.pgm and map_02.yaml" width="1246" height="682" loading="lazy" decoding="async"><figcaption>Map export with the Navigation2 map saver: the occupancy grid is saved as a PGM image with YAML metadata, at 5 cm per grid cell.</figcaption></figure>
         <h3>Mapping workflow</h3>
-        <ol class="workflow"><li>LiDAR scans the test area as the rover moves.</li><li>ROS 2 and SLAM assemble the scans into an occupancy grid map.</li><li>The saved map becomes the basis for route selection and navigation tests.</li></ol>
-        <figure class="figure"><img src="../images/autonomous-indoor-mapping-rover/Gemini_Generated_Image_e8zax3e8zax3e8za.jpg" alt="Path-planning illustration" width="1024" height="1024" loading="lazy" decoding="async"><figcaption>Figure 3. Conceptual path-planning illustration comparing a shorter geometric route with a longer obstacle-avoiding route; not an output of the rover.</figcaption></figure>
-      </div>
+        <ol class="workflow"><li>LiDAR scans the test area as the rover moves.</li><li>ROS 2 and SLAM assemble the scans into an occupancy grid map.</li><li>The saved map becomes the basis for route selection and navigation tests.</li></ol>      </div>
     </section>
     <section class="cs-section">
       <header class="cs-head"><p class="cs-num mono">04</p><h2>Results &amp; future improvements</h2></header>
       <div class="cs-body prose">
-        <p>The prototype demonstrated LiDAR-based indoor mapping and ROS 2 processing on a four-wheel mobile platform. During testing, the rover was operated in a controlled indoor arena, and the generated occupancy grid captured the approximate layout and boundaries of the environment.</p>
+        <p>The prototype demonstrated LiDAR-based indoor mapping and ROS 2 processing on a four-wheel mobile platform. During testing, the rover was operated in a controlled indoor arena, and the generated occupancy grid captured the approximate layout and boundaries of the environment, stored at 5 cm per grid cell.</p>
         <p>Potential future work includes more reliable autonomous route execution, higher-quality mapping in complex indoor environments, and fully autonomous exploration during the initial mapping stage. Better integration of sensor and motion data could further support navigation.</p>
-        <div class="fig-grid"><figure class="figure"><img src="../images/autonomous-indoor-mapping-rover/image-12-Picsart-AiImageEnhancer.png" alt="Occupancy-grid map" width="398" height="582" loading="lazy" decoding="async"><figcaption>Figure 4. Occupancy-grid map generated during indoor SLAM testing.</figcaption></figure><figure class="figure"><img src="../images/autonomous-indoor-mapping-rover/image-13-Picsart-AiImageEnhancer.png" alt="Indoor test arena" width="424" height="590" loading="lazy" decoding="async"><figcaption>Figure 5. Indoor test arena used during mapping and mobility tests.</figcaption></figure></div>
-        <figure class="figure"><video src="../images/autonomous-indoor-mapping-rover/IndoorRover.mp4" controls preload="metadata" playsinline aria-label="Video"></video><figcaption>Rover test run</figcaption></figure>
+        <div class="fig-grid"><figure class="figure"><img src="../images/autonomous-indoor-mapping-rover/image-12-Picsart-AiImageEnhancer.png" alt="Occupancy-grid map in RViz with free space in light grey, walls in black and coloured LiDAR scan points" width="398" height="582" loading="lazy" decoding="async"><figcaption>Occupancy-grid map in RViz: light grey is free space, black cells are walls and obstacles, coloured dots are the live LiDAR scan. The enclosed block near the centre is the box in the arena.</figcaption></figure><figure class="figure"><img src="../images/autonomous-indoor-mapping-rover/image-13-Picsart-AiImageEnhancer.png" alt="Indoor test arena with paper walls, taped panels, a box in the middle and the rover" width="424" height="590" loading="lazy" decoding="async"><figcaption>The indoor test arena used for mapping and mobility tests: paper walls, taped panels, and a box in the middle as an obstacle.</figcaption></figure></div>
+        <figure class="figure"><video src="../images/autonomous-indoor-mapping-rover/IndoorRover.mp4" poster="../images/autonomous-indoor-mapping-rover/indoor-rover-poster.jpg" width="1920" height="1080" controls preload="metadata" playsinline aria-label="Rover test run in the indoor arena, followed by the map in RViz on the laptop"></video><figcaption>Test run (11 s): the rover drives through the arena, then the occupancy-grid map in RViz on the laptop.</figcaption></figure>
       </div>
     </section>
     <section class="cs-section">
