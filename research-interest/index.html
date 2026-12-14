@@ -48,8 +48,8 @@
     <section class="cs-section">
       <header class="cs-head"><p class="cs-num mono">01</p><h2>Research focus</h2></header>
       <div class="cs-body prose">
-        <p>My research interests center on intelligent and reliable engineering systems, with a particular focus on predictive maintenance, anomaly detection, health monitoring, and autonomous systems. I am interested in how sensor and operational data can be combined with signal processing and machine learning to better understand system condition, detect abnormal behavior, and improve reliability.</p>
-        <p>My current work applies this to UAV batteries. I collect flight data with my own flight controller and use it for machine-learning models that estimate the state of health (SOH) and the remaining useful life (RUL) of LiPo batteries.</p>
+        <p>My main areas of interest are intelligent and reliable systems especially predictive maintenance, fault diagnosis, health monitoring and autonomous systems. In general I am interested in using sensor and operational data together with machine learning and signal processing methods for understanding and improving reliability of systems.</p>
+        <p>Currently working on application to UAV batteries where I have developed my own flight controller which is used to gather data for machine learning based estimation of state of health (SOH) and remaining useful life (RUL) of LiPo batteries.</p>
       </div>
     </section>
     <section class="cs-section">
@@ -70,7 +70,9 @@
     <section class="cs-section">
       <header class="cs-head"><p class="cs-num mono">04</p><h2>Flight Controller V13: the second generation</h2></header>
       <div class="cs-body prose">
-        <p>V13 is the second generation of my flight controller: an ArduPilot board on an STM32H743 for fixed-wing aircraft with 1–4 m span and multicopters of 2–15 kg on 4S–8S batteries. A power module alone reports battery voltage and current. V13 records those as well and adds the battery temperature, the voltage and current of the servo rail, the 5 V system voltage and the state of every supply and port, all logged to microSD. These signals are what battery health monitoring and prognostics need.</p>
+        <p>V13 is my second-generation flight controller, ArduPilot-based with an STM32H743, for fixed-wing aircraft (1–4 m span) and multicopters (2–15 kg), both on 4S–8S batteries.</p>
+        <p>A separate power module provides battery voltage and current.</p>
+        <p>In addition, V13 measures battery temperature, servo rail voltage and current, 5 V system voltage and the status of all supplies and ports, all of which are stored on microSD. This information is required for battery health monitoring and prognostics.</p>
         <div class="stats" style="grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr))"><div class="stat"><strong>Dual IMU</strong><span>Redundant sensor sets<small>two IMU + barometer pairs, heated to 45 °C, each with its own SPI bus and regulator</small></span></div><div class="stat"><strong>Dual 5 V</strong><span>Power inputs<small>automatic changeover, reverse-polarity and overvoltage protection</small></span></div><div class="stat"><strong>12</strong><span>Servo outputs<small>eFuse per output, rail current measured 0–16 A</small></span></div></div>
         <div class="table-wrap"><table>
           <caption>What V13 records about the power system</caption>
