@@ -144,16 +144,7 @@
       </div>
     </section>
     <section class="cs-section">
-      <header class="cs-head"><p class="cs-num mono">04</p><h2>Results &amp; future improvements</h2></header>
-      <div class="cs-body prose">
-        <p>The prototype demonstrated LiDAR-based indoor mapping and autonomous navigation with Nav2 on a four-wheel mobile platform: once the map was built, the rover drove to a selected goal on its own. During testing, the rover was operated in a controlled indoor arena, and the generated occupancy grid captured the approximate layout and boundaries of the environment, stored at 5 cm per grid cell.</p>
-        <p>Potential future work includes more reliable autonomous route execution, higher-quality mapping in complex indoor environments, and fully autonomous exploration during the initial mapping stage. Better integration of sensor and motion data could further support navigation.</p>
-        <div class="fig-grid"><figure class="figure"><img src="../images/autonomous-indoor-mapping-rover/image-12-Picsart-AiImageEnhancer.png" alt="Occupancy-grid map in RViz with free space in light grey, walls in black and coloured LiDAR scan points" width="398" height="582" loading="lazy" decoding="async"><figcaption>Occupancy-grid map in RViz: light grey is free space, black cells are walls and obstacles, coloured dots are the live LiDAR scan. The enclosed block near the centre is the box in the arena.</figcaption></figure><figure class="figure"><img src="../images/autonomous-indoor-mapping-rover/image-13-Picsart-AiImageEnhancer.png" alt="Indoor test arena with paper walls, taped panels, a box in the middle and the rover" width="424" height="590" loading="lazy" decoding="async"><figcaption>The indoor test arena used for mapping and mobility tests: paper walls, taped panels, and a box in the middle as an obstacle.</figcaption></figure></div>
-        <figure class="figure"><video src="../images/autonomous-indoor-mapping-rover/IndoorRover.mp4" poster="../images/autonomous-indoor-mapping-rover/indoor-rover-poster.jpg" width="1920" height="1080" controls preload="metadata" playsinline aria-label="Rover test run in the indoor arena, followed by the map in RViz on the laptop"></video><figcaption>Test run (11 s): the rover drives through the arena, then the occupancy-grid map in RViz on the laptop.</figcaption></figure>
-      </div>
-    </section>
-    <section class="cs-section">
-      <header class="cs-head"><p class="cs-num mono">05</p><h2>ROS 2 nodes</h2></header>
+      <header class="cs-head"><p class="cs-num mono">04</p><h2>ROS 2 nodes</h2></header>
       <div class="cs-body prose">
         <p>The original code from 2025 is not public, so in 2026 I wrote the rover's custom ROS 2 nodes again from scratch: four Python nodes for ROS 2 Jazzy, with unit tests, checked in a Gazebo simulation of a four-wheel mecanum rover. They have not run on the physical rover yet.</p>
         <div class="box-grid"><div class="box"><p class="box__label">mecanum_drive</p><p>Turns velocity commands into the four wheel speeds and computes wheel odometry.</p></div><div class="box"><p class="box__label">scan_filter</p><p>Removes LiDAR beams that hit the rover itself and out-of-range readings before SLAM and Nav2 use the scan.</p></div><div class="box"><p class="box__label">mission_runner</p><p>Sends a list of named waypoints to Nav2 one by one and reports how each one ended.</p></div><div class="box"><p class="box__label">yolo_detector</p><p>Runs YOLOv5 on the camera images through OpenCV, so the Raspberry Pi needs no PyTorch.</p></div></div>
@@ -240,6 +231,15 @@
         </table></div>
         <figure class="figure" style="max-width: 560px"><img src="../images/autonomous-indoor-mapping-rover/sim-mission-path.png" alt="Occupancy-grid map of the simulated arena with four numbered waypoints and two nearly overlapping paths around the central box" width="840" height="600" loading="lazy" decoding="async"><figcaption>Simulated mission on the map SLAM built: four waypoints (red, arrow = goal heading), where Nav2 thought the rover was (blue) and where it really was in Gazebo (green).</figcaption></figure>
         <p class="link-row"><a class="btn" href="https://github.com/kamr1n9/indoor-mapping-rover-ros2" target="_blank" rel="noopener">View on GitHub</a></p>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">05</p><h2>Results &amp; future improvements</h2></header>
+      <div class="cs-body prose">
+        <p>The prototype demonstrated LiDAR-based indoor mapping and autonomous navigation with Nav2 on a four-wheel mobile platform: once the map was built, the rover drove to a selected goal on its own. During testing, the rover was operated in a controlled indoor arena, and the generated occupancy grid captured the approximate layout and boundaries of the environment, stored at 5 cm per grid cell.</p>
+        <p>Potential future work includes more reliable autonomous route execution, higher-quality mapping in complex indoor environments, and fully autonomous exploration during the initial mapping stage. Better integration of sensor and motion data could further support navigation.</p>
+        <div class="fig-grid"><figure class="figure"><img src="../images/autonomous-indoor-mapping-rover/image-12-Picsart-AiImageEnhancer.png" alt="Occupancy-grid map in RViz with free space in light grey, walls in black and coloured LiDAR scan points" width="398" height="582" loading="lazy" decoding="async"><figcaption>Occupancy-grid map in RViz: light grey is free space, black cells are walls and obstacles, coloured dots are the live LiDAR scan. The enclosed block near the centre is the box in the arena.</figcaption></figure><figure class="figure"><img src="../images/autonomous-indoor-mapping-rover/image-13-Picsart-AiImageEnhancer.png" alt="Indoor test arena with paper walls, taped panels, a box in the middle and the rover" width="424" height="590" loading="lazy" decoding="async"><figcaption>The indoor test arena used for mapping and mobility tests: paper walls, taped panels, and a box in the middle as an obstacle.</figcaption></figure></div>
+        <figure class="figure"><video src="../images/autonomous-indoor-mapping-rover/IndoorRover.mp4" poster="../images/autonomous-indoor-mapping-rover/indoor-rover-poster.jpg" width="1920" height="1080" controls preload="metadata" playsinline aria-label="Rover test run in the indoor arena, followed by the map in RViz on the laptop"></video><figcaption>Test run (11 s): the rover drives through the arena, then the occupancy-grid map in RViz on the laptop.</figcaption></figure>
       </div>
     </section>
     <section class="cs-section">
