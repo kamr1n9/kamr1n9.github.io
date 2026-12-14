@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Research Interests &amp; Current Work – Kamran Agayev</title>
-  <meta name="description" content="Research interests – Kamran Agayev">
+  <meta name="description" content="Battery health monitoring for UAVs: custom flight controllers that record battery data, SOH and RUL estimation, and a mixed-criticality architecture for motor control and real-time diagnostics.">
   <link rel="canonical" href="https://kamranaghayev.co/research-interest/">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://kamranaghayev.co/research-interest/">
   <meta property="og:title" content="Research Interests &amp; Current Work – Kamran Agayev">
-  <meta property="og:description" content="Research interests – Kamran Agayev">
+  <meta property="og:description" content="Battery health monitoring for UAVs: custom flight controllers that record battery data, SOH and RUL estimation, and a mixed-criticality architecture for motor control and real-time diagnostics.">
   <meta property="og:image" content="https://kamranaghayev.co/images/og-image.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -41,6 +41,7 @@
     <a class="back mono" href="../#about">← Back</a>
     <p class="mono accent">RESEARCH</p>
     <h1>Research Interests & Current Work</h1>
+    <p class="lead">Health monitoring for UAV power systems: flight controllers I design to record battery data, and models that estimate a battery's state of health and remaining useful life.</p>
   </div>
 
   <article class="wrap cs">
@@ -48,44 +49,206 @@
       <header class="cs-head"><p class="cs-num mono">01</p><h2>Research focus</h2></header>
       <div class="cs-body prose">
         <p>My research interests center on intelligent and reliable engineering systems, with a particular focus on predictive maintenance, anomaly detection, health monitoring, and autonomous systems. I am interested in how sensor and operational data can be combined with signal processing and machine learning to better understand system condition, detect abnormal behavior, and improve reliability.</p>
+        <p>My current work applies this to UAV batteries. I collect flight data with my own flight controller and use it for machine-learning models that estimate the state of health (SOH) and the remaining useful life (RUL) of LiPo batteries.</p>
       </div>
     </section>
     <section class="cs-section">
       <header class="cs-head"><p class="cs-num mono">02</p><h2>Research pipeline</h2></header>
       <div class="cs-body prose">
-        <p>From custom flight-control hardware and experimental data collection to future intelligent diagnostics.</p>
-        <ol class="pipeline"><li><strong>Flight-Control Platform</strong><span>Hardware + sensing</span></li><li><strong>Data Collection</strong><span>Motor, battery, inertial data</span></li><li><strong>Signal Processing</strong><span>Feature extraction and interpretation</span></li><li><strong>Machine Learning</strong><span>Future predictive model development</span></li><li><strong>Health Monitoring</strong><span>Anomaly detection + predictive maintenance</span></li></ol>
+        <p>From custom flight-control hardware and experimental data collection to intelligent diagnostics.</p>
+        <ol class="pipeline"><li><strong>Flight-Control Platform</strong><span>Hardware + sensing</span></li><li><strong>Data Collection</strong><span>Battery, motor and inertial data</span></li><li><strong>Signal Processing</strong><span>Features such as voltage sag, internal resistance and temperature rise</span></li><li><strong>Machine Learning</strong><span>SOH and RUL models, in progress</span></li><li><strong>Health Monitoring</strong><span>Anomaly detection + predictive maintenance</span></li></ol>
       </div>
     </section>
     <section class="cs-section">
-      <header class="cs-head"><p class="cs-num mono">03</p><h2>Current work</h2></header>
+      <header class="cs-head"><p class="cs-num mono">03</p><h2>Current work: flight controller &amp; battery data</h2></header>
       <div class="cs-body prose">
-        <p>I developed a custom STM32-based flight controller that also serves as a platform for collecting data relevant to UAV health-monitoring research. The completed hardware incorporates an ICM-42688-P inertial measurement unit (IMU) for motion and vibration measurements. The broader research workflow focuses on recording and analyzing inertial, motor, and battery data to support future work in signal processing, anomaly detection, and predictive maintenance. Ground-based integration and attitude-response tests have been conducted using ArduPilot.</p>
-      </div>
-    </section>
-    <section class="cs-section">
-      <header class="cs-head"><p class="cs-num mono">04</p><h2>Flight-control platform: hardware &amp; testing</h2></header>
-      <div class="cs-body prose">
-        <p>I designed and built this STM32-based flight controller as a flight-control and data-logging platform for UAV health-monitoring research. The board includes an ICM-42688-P IMU for inertial sensing. Future research will use logged inertial, motor, and battery measurements for signal analysis and intelligent diagnostics.</p>
-        <div class="fig-grid"><figure class="figure"><img src="../images/research-interest/image-14-scaled.jpg" alt="Custom Flight Controller PCB" width="1600" height="1230" loading="lazy" decoding="async"><figcaption>Custom Flight Controller PCB — STM32-based controller integrating an ICM-42688-P inertial measurement unit</figcaption></figure><figure class="figure"><video src="../images/research-interest/AIFlightcontroller-1.mp4" controls preload="metadata" playsinline aria-label="Video"></video><figcaption>ArduPilot Ground Test — Ground-based demonstration: the UAV is manually tilted while ArduPilot displays the corresponding attitude response.</figcaption></figure></div>
+        <p>I designed and built a custom STM32-based flight controller as a flight-control and data-logging platform for UAV health-monitoring research. The board includes an ICM-42688-P IMU for motion and vibration measurements, and ground-based integration and attitude-response tests have been conducted with ArduPilot. I am using it to collect the battery data for the SOH and RUL models.</p>
+        <div class="fig-grid"><figure class="figure"><img src="../images/research-interest/image-14-scaled.jpg" alt="Custom STM32 flight controller PCB with the ICM-42688-P IMU" width="1600" height="1230" loading="lazy" decoding="async"><figcaption>Custom Flight Controller PCB — STM32-based controller integrating an ICM-42688-P inertial measurement unit</figcaption></figure><figure class="figure"><video src="../images/research-interest/AIFlightcontroller-1.mp4" poster="../images/research-interest/AIFlightcontroller-1-poster.jpg" controls preload="metadata" playsinline aria-label="ArduPilot ground test of the custom flight controller"></video><figcaption>ArduPilot Ground Test — Ground-based demonstration: the UAV is manually tilted while ArduPilot displays the corresponding attitude response.</figcaption></figure></div>
         <p class="link-row"><a class="btn" href="../redundant-flight-controller/">Explore the full flight-controller project</a></p>
       </div>
     </section>
     <section class="cs-section">
-      <header class="cs-head"><p class="cs-num mono">05</p><h2>MassRobotics Form &amp; Function Challenge</h2></header>
+      <header class="cs-head"><p class="cs-num mono">04</p><h2>Flight Controller V13: the second generation</h2></header>
+      <div class="cs-body prose">
+        <p>V13 is the second generation of my flight controller: an ArduPilot board on an STM32H743 for fixed-wing aircraft with 1–4 m span and multicopters of 2–15 kg on 4S–8S batteries. A power module alone reports battery voltage and current. V13 records those as well and adds the battery temperature, the voltage and current of the servo rail, the 5 V system voltage and the state of every supply and port, all logged to microSD. These signals are what battery health monitoring and prognostics need.</p>
+        <div class="stats" style="grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr))"><div class="stat"><strong>Dual IMU</strong><span>Redundant sensor sets<small>two IMU + barometer pairs, heated to 45 °C, each with its own SPI bus and regulator</small></span></div><div class="stat"><strong>Dual 5 V</strong><span>Power inputs<small>automatic changeover, reverse-polarity and overvoltage protection</small></span></div><div class="stat"><strong>12</strong><span>Servo outputs<small>eFuse per output, rail current measured 0–16 A</small></span></div></div>
+        <div class="table-wrap"><table>
+          <caption>What V13 records about the power system</caption>
+          <tbody>
+            <tr><th scope="row">Pack voltage and current</th><td>From an external power module into two ADC inputs. Per flight: voltage sag under load, internal resistance, charge used and the average cell voltage (pack voltage ÷ cell count).</td></tr>
+            <tr><th scope="row">Battery temperature</th><td>10 kΩ NTC input on the board. Per flight: temperature rise; also needed to compare internal resistance between warm and cold flights.</td></tr>
+            <tr><th scope="row">Servo rail</th><td>Voltage, and current through a 1 mΩ shunt with an INA180 (0–16 A). A Lua script warns when the rail stays above 6 A for 30 s.</td></tr>
+            <tr><th scope="row">Supplies and ports</th><td>5 V system voltage, which of the two 5 V inputs is active, and an overcurrent flag for every port.</td></tr>
+            <tr><th scope="row">ESC speed</th><td>Bidirectional DShot on outputs MAIN 1–8, to be verified on the prototype.</td></tr>
+            <tr><th scope="row">Logging</th><td>microSD card over 4-bit SDMMC.</td></tr>
+          </tbody>
+        </table></div>
+        <div class="callout"><p class="callout__label">Status</p><p>The schematic is complete and checked: the ERC is clean and the ArduPilot hardware definition matches the schematic pin by pin. The 4-layer PCB (90 × 110 mm, 455 parts) is in layout; there is no V13 prototype yet.</p></div>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">05</p><h2>Battery health: method preview</h2></header>
+      <div class="cs-body prose">
+        <p>The two figures show how the recorded signals become a battery health estimate. They use simulated and synthetic data, so the method can be shown before the measured data is processed; they will be replaced with results from my flight logs.</p>
+        <figure class="figure"><img src="../images/research-interest/battery-flight-log.png" alt="Simulated flight of a 4S LiPo over ten minutes: current between 0 and 42 A, pack voltage falling from 16.7 V to 14.7 V with a 0.78 V sag at take-off, which gives an internal resistance of about 20 milliohms, and battery temperature rising from 23 to 38 °C" width="1560" height="1320" loading="lazy" decoding="async"><figcaption>Simulated flight of a 4S 5000 mAh LiPo (second-order equivalent-circuit model with a thermal model), shown with the signals V13 records. The voltage drop at take-off gives the internal resistance, one of the main indicators of battery ageing.</figcaption></figure>
+        <figure class="figure"><img src="../images/research-interest/battery-soh-rul.png" alt="Synthetic state-of-health estimates falling from 100 % to 88 % over 180 cycles, a fitted trend and its forecast reaching the 80 % end-of-life threshold at about cycle 330, which gives a remaining useful life of about 150 cycles" width="1560" height="980" loading="lazy" decoding="async"><figcaption>Method preview with synthetic data: one SOH estimate per flight, a fitted degradation trend and its forecast to the 80 % end-of-life threshold. The distance to that threshold is the remaining useful life (RUL).</figcaption></figure>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">06</p><h2>Working paper: mixed-criticality architecture</h2></header>
+      <div class="cs-body prose">
+        <div class="callout"><p class="callout__label">Working paper · concept stage</p><p><strong>A Mixed-Criticality Embedded Architecture for Concurrent Field-Oriented Control and Real-Time Diagnostics in UAV Propulsion Controllers</strong></p></div>
+        <p>The question behind the paper: can one microcontroller run the field-oriented control (FOC) of a UAV motor and the real-time diagnostics of the propulsion system at the same time, without the diagnostics ever delaying the control loop? The concept separates the two by criticality. FOC is the hard real-time task with the highest priority, the diagnostics run in the CPU time it leaves free, and a supervisor throttles them when a control deadline is at risk. The diagnostics also compute the battery features from section 05, so the propulsion controller can report battery and motor health to the flight controller. The FOC controller has not been built yet; the diagrams show the concept.</p>
+        <!-- Konzept-Architektur (noch nicht gebaut); Farben wie die Diagramme auf der Rover-Seite -->
+        <figure class="figure" style="max-width: 640px">
+          <div style="overflow-x: auto">
+          <svg viewBox="0 0 640 400" width="100%" role="img" aria-labelledby="mc-arch-title mc-arch-desc" style="display: block; min-width: 520px">
+            <title id="mc-arch-title">Concept: mixed-criticality architecture of the propulsion controller</title>
+            <desc id="mc-arch-desc">One microcontroller runs two criticality levels. The FOC current loop is the hard real-time task with the highest priority: it reads the phase currents and the rotor angle every PWM period and drives the gate driver. Its currents and speed go through a lock-free, one-way buffer to the real-time diagnostics, which also read battery voltage, current and temperature, run in the remaining CPU time and send a health status to the flight controller over DroneCAN. A supervisor watches the FOC deadlines and throttles the diagnostics when a deadline is at risk.</desc>
+            <defs>
+              <marker id="mc-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#94a3b8"/></marker>
+            </defs>
+            <rect x="0.5" y="0.5" width="639" height="399" rx="10" fill="#f8fafc" stroke="#e2e8f0"/>
+            <rect x="172" y="12" width="296" height="376" rx="12" fill="none" stroke="#cbd5e1" stroke-dasharray="5 4"/>
+            <text x="320" y="31" text-anchor="middle" font-size="12" fill="#64748b">one MCU, two criticality levels</text>
+            <g fill="none" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#mc-arrow)">
+              <path d="M156 67H189"/>
+              <path d="M156 123H189"/>
+              <path d="M156 237H189"/>
+              <path d="M450 67H483"/>
+              <path d="M450 237H483"/>
+              <path d="M320 141V191"/>
+              <path d="M320 325V289" stroke-dasharray="4 3"/>
+            </g>
+            <g fill="#ffffff" stroke="#cbd5e1" stroke-width="1.25">
+              <rect x="16" y="44" width="140" height="46" rx="8"/>
+              <rect x="16" y="100" width="140" height="46" rx="8"/>
+              <rect x="16" y="214" width="140" height="46" rx="8"/>
+              <rect x="484" y="44" width="140" height="46" rx="8"/>
+              <rect x="484" y="214" width="140" height="46" rx="8"/>
+              <rect x="190" y="192" width="260" height="96" rx="8"/>
+            </g>
+            <rect x="190" y="326" width="260" height="46" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.25" stroke-dasharray="4 3"/>
+            <rect x="190" y="44" width="260" height="96" rx="8" fill="#c2410c" fill-opacity="0.07" stroke="#c2410c" stroke-width="2"/>
+            <g text-anchor="middle" fill="#0f172a" font-size="13.5" font-weight="600">
+              <text x="86" y="63">Phase currents</text>
+              <text x="86" y="119">Rotor angle</text>
+              <text x="86" y="233">Battery V · I · T</text>
+              <text x="554" y="63">Gate driver</text>
+              <text x="554" y="233">Flight controller</text>
+            </g>
+            <g text-anchor="middle" fill="#0f172a" font-size="14" font-weight="600">
+              <text x="320" y="68">FOC current loop</text>
+              <text x="320" y="216">Real-time diagnostics</text>
+              <text x="320" y="345">Supervisor</text>
+            </g>
+            <g text-anchor="middle" fill="#475569" font-size="12">
+              <text x="86" y="80">ADC, synced to PWM</text>
+              <text x="86" y="136">encoder or observer</text>
+              <text x="86" y="250">power module + NTC</text>
+              <text x="554" y="80">3-phase PWM</text>
+              <text x="554" y="250">health via DroneCAN</text>
+              <text x="320" y="86">HI criticality · hard real-time</text>
+              <text x="320" y="127">every PWM period, highest priority</text>
+              <text x="320" y="234">LO criticality · soft real-time</text>
+              <text x="320" y="275">runs in the CPU time FOC leaves free</text>
+              <text x="320" y="362">watches FOC deadlines · watchdog</text>
+            </g>
+            <g text-anchor="middle" font-size="11.5" fill="#475569" style="font-family: var(--mono)">
+              <text x="320" y="108">Clarke/Park → PI → SVPWM</text>
+              <text x="320" y="256">SOH features · motor health</text>
+            </g>
+            <g font-size="11.5" fill="#475569">
+              <text x="328" y="162" style="font-family: var(--mono)">id · iq · speed</text>
+              <text x="328" y="178">lock-free, one-way</text>
+              <text x="328" y="311">throttles LO tasks</text>
+            </g>
+          </svg>
+          </div>
+          <figcaption>Concept architecture, not yet built. Orange: the hard real-time FOC loop; white: everything that may wait.</figcaption>
+        </figure>
+        <!-- Schematisches Timing (Beispielwerte, nicht gemessen) -->
+        <figure class="figure" style="max-width: 640px">
+          <div style="overflow-x: auto">
+          <svg viewBox="0 0 640 220" width="100%" role="img" aria-labelledby="mc-time-title mc-time-desc" style="display: block; min-width: 520px">
+            <title id="mc-time-title">Schematic timing of FOC and diagnostics over three PWM periods</title>
+            <desc id="mc-time-desc">Each 50 microsecond PWM period starts with an ADC sample and the FOC current loop, which takes about 14 microseconds. The diagnostics run in the rest of the period. In the first period they are preempted when the next period starts, in the second they finish early and the CPU is idle, in the third they run until the next period.</desc>
+            <rect x="0.5" y="0.5" width="639" height="219" rx="10" fill="#f8fafc" stroke="#e2e8f0"/>
+            <g fill="#ffffff" stroke="#e2e8f0">
+              <rect x="170" y="56" width="435" height="40"/>
+              <rect x="170" y="116" width="435" height="40"/>
+            </g>
+            <g stroke="#cbd5e1" stroke-dasharray="3 3">
+              <path d="M170 46V166"/>
+              <path d="M315 46V166"/>
+              <path d="M460 46V166"/>
+              <path d="M605 46V166"/>
+            </g>
+            <g fill="#64748b">
+              <path d="M165 44H175L170 51z"/>
+              <path d="M310 44H320L315 51z"/>
+              <path d="M455 44H465L460 51z"/>
+            </g>
+            <g fill="#c2410c" fill-opacity="0.2" stroke="#c2410c" stroke-width="1.5">
+              <rect x="170" y="61" width="40.6" height="30" rx="3"/>
+              <rect x="315" y="61" width="40.6" height="30" rx="3"/>
+              <rect x="460" y="61" width="40.6" height="30" rx="3"/>
+            </g>
+            <g fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.25">
+              <rect x="216.4" y="121" width="98.6" height="30" rx="3"/>
+              <rect x="361.4" y="121" width="63.8" height="30" rx="3"/>
+              <rect x="506.4" y="121" width="98.6" height="30" rx="3"/>
+            </g>
+            <g fill="#0f172a" font-size="13.5" font-weight="600">
+              <text x="20" y="74">FOC current loop</text>
+              <text x="20" y="134">Diagnostics</text>
+            </g>
+            <g fill="#475569" font-size="11.5">
+              <text x="20" y="90">HI · highest priority</text>
+              <text x="20" y="150">LO · preemptible</text>
+              <text x="176" y="40">ADC sample</text>
+              <text x="605" y="40" text-anchor="end">PWM period 50 µs (e.g. 20 kHz)</text>
+              <text x="265.7" y="140" text-anchor="middle">diagnostics</text>
+              <text x="442.6" y="140" text-anchor="middle" fill="#64748b">idle</text>
+              <text x="315" y="178" text-anchor="middle">preempted at the next period</text>
+            </g>
+            <text x="190.3" y="80" text-anchor="middle" font-size="11" fill="#0f172a" style="font-family: var(--mono)">14 µs</text>
+            <path d="M170 190H605" stroke="#94a3b8"/>
+            <g stroke="#94a3b8"><path d="M170 190v5"/><path d="M315 190v5"/><path d="M460 190v5"/><path d="M605 190v5"/></g>
+            <g font-size="11" fill="#64748b" text-anchor="middle" style="font-family: var(--mono)">
+              <text x="170" y="208">0</text>
+              <text x="315" y="208">50</text>
+              <text x="460" y="208">100</text>
+              <text x="590" y="208">150 µs</text>
+            </g>
+            <text x="20" y="208" font-size="11.5" fill="#475569">time</text>
+          </svg>
+          </div>
+          <figcaption>Schematic timing over three PWM periods; the values are examples, not measurements.</figcaption>
+        </figure>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">07</p><h2>MassRobotics Form &amp; Function Challenge</h2></header>
       <div class="cs-body prose">
         <p>I had the opportunity to participate in the MassRobotics Form &amp; Function Challenge with our UAV project. The experience brought together hands-on engineering, system integration, and teamwork, and provided a valuable setting for developing and presenting our work.</p>
-        <figure class="figure"><img src="../images/research-interest/image-15-scaled.jpg" alt="MassRobotics Form &amp; Function Challenge" width="1200" height="1600" loading="lazy" decoding="async"><figcaption>With our UAV platform during the challenge.</figcaption></figure>
+        <figure class="figure"><img src="../images/research-interest/image-15-scaled.jpg" alt="Kamran Agayev at the MassRobotics Form &amp; Function booth with the fixed-wing UAV, its flight controller, LiPo batteries and RC transmitter" width="1200" height="1600" loading="lazy" decoding="async"><figcaption>With our UAV platform during the challenge.</figcaption></figure>
       </div>
     </section>
     <section class="cs-section">
-      <header class="cs-head"><p class="cs-num mono">06</p><h2>Future directions</h2></header>
+      <header class="cs-head"><p class="cs-num mono">08</p><h2>Future directions</h2></header>
       <div class="cs-body prose">
         <p>I am especially interested in applying predictive maintenance and anomaly-detection methods to autonomous and safety-critical systems. Urban Air Mobility is one area that particularly interests me because it combines aviation, autonomy, sensing, control, and reliability in a new form of transportation. More broadly, I want to explore how intelligent diagnostics can help engineering systems operate more safely, reliably, and efficiently.</p>
+        <p>Questions I want to answer next:</p>
+        <ul>
+          <li>Which flight-log features, such as voltage sag, internal resistance and temperature rise, predict the state of health of a LiPo battery best?</li>
+          <li>How accurately can the remaining useful life be forecast from in-flight data alone, without laboratory cycling?</li>
+          <li>Can motor control and diagnostics share one microcontroller without the diagnostics affecting the control timing?</li>
+        </ul>
       </div>
     </section>
     <section class="cs-section">
-      <header class="cs-head"><p class="cs-num mono">07</p><h2>Selected areas of interest</h2></header>
+      <header class="cs-head"><p class="cs-num mono">09</p><h2>Selected areas of interest</h2></header>
       <div class="cs-body prose">
         <ul class="chips"><li>Predictive Maintenance</li><li>Anomaly Detection</li><li>Prognostics &amp; Health Management</li><li>Sensor Fusion</li><li>Fault Detection</li><li>ML-Based Diagnostics</li><li>Urban Air Mobility</li><li>Electric Mobility</li></ul>
       </div>
