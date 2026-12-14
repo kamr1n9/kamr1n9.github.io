@@ -58,8 +58,8 @@
         <p>The system combines a <strong>Raspberry Pi 5</strong>, LiDAR, a camera and four-motor drive hardware. In the implemented workflow, the rover is manually driven during the mapping stage while ROS 2 processes LiDAR scans to build a two-dimensional occupancy grid. Once the map has been saved, Nav2 plans a route on it and the rover drives to a selected goal on its own. A separately trained YOLOv5 model identifies selected objects from camera images.</p>
         <p>A two-person project with a friend in the Robotics Club at UMass Boston, built outside of coursework.</p>
         <h3>My contributions</h3>
-        <p>My main responsibility was <strong>ROS 2 software development</strong>. I implemented custom ROS 2 nodes and contributed to the software-side integration of the rover. My work involved structuring node communication and handling data exchanged between ROS 2 components to support the mapping workflow.</p>
-        <div class="box-grid"><div class="box"><p class="box__label">Custom ROS 2 nodes</p><p>Node implementation and software logic</p></div><div class="box"><p class="box__label">ROS 2 integration</p><p>Topics, message exchange, and integration workflow</p></div></div>
+        <p>My main responsibility was <strong>ROS 2 software development</strong>. I implemented custom ROS 2 nodes and contributed to the software-side integration of the rover. My work involved structuring node communication and handling data exchanged between ROS 2 components to support the mapping and navigation workflow.</p>
+        <div class="box-grid"><div class="box"><p class="box__label">Custom ROS 2 nodes</p><p>Mecanum drive, LiDAR scan filter, Nav2 missions and YOLOv5 detection (<a href="#ros2-nodes">section 04</a>)</p></div><div class="box"><p class="box__label">ROS 2 integration</p><p>Topics, message exchange, and integration workflow</p></div></div>
       </div>
     </section>
     <section class="cs-section">
@@ -137,16 +137,16 @@
       <header class="cs-head"><p class="cs-num mono">03</p><h2>ROS 2, SLAM &amp; navigation</h2></header>
       <div class="cs-body prose">
         <p>ROS 2 coordinates mapping and navigation. LiDAR measurements are published as <strong>LaserScan</strong> data and processed by the SLAM mapping software to estimate the rover's surroundings. The resulting occupancy grid distinguishes open space from obstacles and can be saved for later use.</p>
-        <p>The navigation workflow is based on a previously generated map. A planning algorithm evaluates candidate routes between selected start and destination points, while the motor-control layer translates commands into rover motion. In testing, the rover used Nav2 to drive on its own to a goal on the saved map.</p>
+        <p>The navigation workflow is based on a previously generated map. Nav2 plans a route on the saved map from the rover's position to the selected goal, and the motor-control layer turns its velocity commands into wheel motion. In testing, the rover used Nav2 to drive on its own to a goal on the saved map.</p>
         <figure class="figure"><img src="../images/autonomous-indoor-mapping-rover/image-10-Picsart-AiImageEnhancer.png" alt="Terminal output of the Navigation2 map saver: a 30 by 37 cell map at 0.05 m per pixel saved as map_02.pgm and map_02.yaml" width="1246" height="682" loading="lazy" decoding="async"><figcaption>Map export with the Navigation2 map saver: the occupancy grid is saved as a PGM image with YAML metadata, at 5 cm per grid cell.</figcaption></figure>
         <h3>Mapping workflow</h3>
         <ol class="workflow"><li>LiDAR scans the test area as the rover moves.</li><li>ROS 2 and SLAM assemble the scans into an occupancy grid map.</li><li>The saved map becomes the basis for route selection and navigation tests.</li><li>Nav2 plans a route on the saved map, and the rover drives to the selected goal on its own.</li></ol>
       </div>
     </section>
-    <section class="cs-section">
+    <section class="cs-section" id="ros2-nodes">
       <header class="cs-head"><p class="cs-num mono">04</p><h2>ROS 2 nodes</h2></header>
       <div class="cs-body prose">
-        <p>My custom ROS 2 nodes for the rover are on GitHub: four Python nodes for ROS 2 Jazzy, with unit tests. To test the whole pipeline without the hardware, from SLAM mapping to Nav2 missions, I also built a Gazebo simulation of the four-wheel mecanum rover. The results below come from that simulation; the next step is testing the nodes on the rover hardware.</p>
+        <p>My custom ROS 2 nodes for the rover are <a href="https://github.com/kamr1n9/indoor-mapping-rover-ros2" target="_blank" rel="noopener">on GitHub</a>: four Python nodes, with unit tests. To test the whole pipeline without the hardware, from SLAM mapping to Nav2 missions, I also built a Gazebo simulation of the four-wheel mecanum rover. The results below come from that simulation; the next step is testing the nodes on the rover hardware.</p>
         <div class="box-grid"><div class="box"><p class="box__label">mecanum_drive</p><p>Turns velocity commands into the four wheel speeds and computes wheel odometry.</p></div><div class="box"><p class="box__label">scan_filter</p><p>Removes LiDAR beams that hit the rover itself and out-of-range readings before SLAM and Nav2 use the scan.</p></div><div class="box"><p class="box__label">mission_runner</p><p>Sends a list of named waypoints to Nav2 one by one and reports how each one ended.</p></div><div class="box"><p class="box__label">yolo_detector</p><p>Runs YOLOv5 on the camera images through OpenCV, so the Raspberry Pi needs no PyTorch.</p></div></div>
         <!-- Node-Graph der Simulation (vereinfacht aus dem ROS-Graphen); Farben wie das Systemdiagramm oben -->
         <figure class="figure" style="max-width: 640px">
@@ -233,7 +233,7 @@
       </div>
     </section>
     <section class="cs-section">
-      <header class="cs-head"><p class="cs-num mono">05</p><h2>Results &amp; future improvements</h2></header>
+      <header class="cs-head"><p class="cs-num mono">05</p><h2>Prototype results &amp; future improvements</h2></header>
       <div class="cs-body prose">
         <p>The prototype demonstrated LiDAR-based indoor mapping and autonomous navigation with Nav2 on a four-wheel mobile platform: once the map was built, the rover drove to a selected goal on its own. During testing, the rover was operated in a controlled indoor arena, and the generated occupancy grid captured the approximate layout and boundaries of the environment, stored at 5 cm per grid cell.</p>
         <p>Potential future work includes more reliable autonomous route execution, higher-quality mapping in complex indoor environments, and fully autonomous exploration during the initial mapping stage. Better integration of sensor and motion data could further support navigation.</p>
@@ -244,7 +244,7 @@
     <section class="cs-section">
       <header class="cs-head"><p class="cs-num mono">06</p><h2>Project takeaway</h2></header>
       <div class="cs-body prose">
-        <aside class="callout"><p class="callout__label">Integrating perception, planning and hardware into one robotic platform.</p><p>The rover brought together embedded computing, sensing, ROS 2, and mobile robotics. The work illustrates the importance of reliable software integration and careful testing when developing an indoor mapping platform.</p></aside>
+        <aside class="callout"><p class="callout__label">Integrating perception, planning and hardware into one robotic platform.</p><p>The rover brought together embedded computing, sensing, ROS 2, and mobile robotics. Splitting the software into small ROS 2 nodes that only talk through topics made it testable piece by piece: the same nodes run in the Gazebo simulation and, once the drivers publish the same topics, on the rover itself.</p></aside>
         <p class="link-row"><a class="btn" href="https://github.com/kamr1n9/indoor-mapping-rover-ros2" target="_blank" rel="noopener">View on GitHub</a></p>
       </div>
     </section>
