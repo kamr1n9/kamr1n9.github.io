@@ -94,8 +94,8 @@
       <header class="cs-head"><p class="cs-num mono">05</p><h2>Battery health: method preview</h2></header>
       <div class="cs-body prose">
         <p>The two figures show how the recorded signals become a battery health estimate. They use simulated data, so the method can be shown before the measured data is processed; they will be replaced with results from my flight logs.</p>
-        <figure class="figure"><img src="../images/research-interest/battery-flight-log.png?v=20261214d" alt="Simulated flight of a 4S LiPo over ten minutes: current between 0 and 42 A, pack voltage falling from 16.7 V to 14.7 V with a 0.78 V sag at take-off, which gives an internal resistance of about 20 milliohms, and battery temperature rising from 23 to 38 °C" width="1560" height="1250" loading="lazy" decoding="async"><figcaption>Simulated flight of a 4S 5000 mAh LiPo (second-order equivalent-circuit model with a thermal model), shown with the signals V13 records. The voltage drop at take-off gives the internal resistance, one of the main indicators of battery ageing.</figcaption></figure>
-        <figure class="figure"><img src="../images/research-interest/battery-soh-rul.png?v=20261214d" alt="Simulated state-of-health estimates falling from 100 % to 88 % over 180 cycles, a fitted trend and its forecast reaching the 80 % end-of-life threshold at about cycle 330, which gives a remaining useful life of about 150 cycles" width="1560" height="919" loading="lazy" decoding="async"><figcaption>Method preview with simulated data: one SOH estimate per flight, a fitted degradation trend and its forecast to the 80 % end-of-life threshold. The distance to that threshold is the remaining useful life (RUL).</figcaption></figure>
+        <figure class="figure" style="max-width: 560px"><img src="../images/research-interest/battery-flight-log.png?v=20261214d" alt="Simulated flight of a 4S LiPo over ten minutes: current between 0 and 42 A, pack voltage falling from 16.7 V to 14.7 V with a 0.78 V sag at take-off, which gives an internal resistance of about 20 milliohms, and battery temperature rising from 23 to 38 °C" width="1560" height="1250" loading="lazy" decoding="async"><figcaption>Simulated flight of a 4S 5000 mAh LiPo (second-order equivalent-circuit model with a thermal model), shown with the signals V13 records. The voltage drop at take-off gives the internal resistance, one of the main indicators of battery ageing.</figcaption></figure>
+        <figure class="figure" style="max-width: 560px"><img src="../images/research-interest/battery-soh-rul.png?v=20261214d" alt="Simulated state-of-health estimates falling from 100 % to 88 % over 180 cycles, a fitted trend and its forecast reaching the 80 % end-of-life threshold at about cycle 330, which gives a remaining useful life of about 150 cycles" width="1560" height="919" loading="lazy" decoding="async"><figcaption>Method preview with simulated data: one SOH estimate per flight, a fitted degradation trend and its forecast to the 80 % end-of-life threshold. The distance to that threshold is the remaining useful life (RUL).</figcaption></figure>
       </div>
     </section>
     <section class="cs-section">
@@ -104,7 +104,7 @@
         <div class="callout"><p class="callout__label">Working paper · concept stage</p><p><strong>A Mixed-Criticality Embedded Architecture for Concurrent Field-Oriented Control and Real-Time Diagnostics in UAV Propulsion Controllers</strong></p></div>
         <p>The purpose of this paper: Is it possible to perform the field-oriented control (FOC) for the UAV motor together with the real-time diagnostics on the same microcontroller, such that the diagnostics do not interfere with the FOC process? The idea is to have different priorities, where FOC is considered a high-priority, hard real-time function, while the diagnostics are performed using the spare CPU time but controlled by a supervisor if they interfere with FOC. Another purpose of the diagnostics is to calculate the battery features from section 05, which the propulsion controller can use to communicate the battery and motor status to the flight controller. The FOC controller is not implemented yet. Only the concept is shown.</p>
         <!-- Konzept-Architektur (noch nicht gebaut); Farben wie die Diagramme auf der Rover-Seite -->
-        <figure class="figure" style="max-width: 640px">
+        <figure class="figure" style="max-width: 560px">
           <div style="overflow-x: auto">
           <svg viewBox="0 0 640 400" width="100%" role="img" aria-labelledby="mc-arch-title mc-arch-desc" style="display: block; min-width: 520px">
             <title id="mc-arch-title">Concept: mixed-criticality architecture of the propulsion controller</title>
@@ -172,7 +172,7 @@
           <figcaption>Concept architecture, not yet built. Orange: the hard real-time FOC loop; white: everything that may wait.</figcaption>
         </figure>
         <!-- Schematisches Timing (Beispielwerte, nicht gemessen) -->
-        <figure class="figure" style="max-width: 640px">
+        <figure class="figure" style="max-width: 560px">
           <div style="overflow-x: auto">
           <svg viewBox="0 0 640 220" width="100%" role="img" aria-labelledby="mc-time-title mc-time-desc" style="display: block; min-width: 520px">
             <title id="mc-time-title">Schematic timing of FOC and diagnostics over three PWM periods</title>
@@ -236,7 +236,7 @@
       <header class="cs-head"><p class="cs-num mono">07</p><h2>MassRobotics Form &amp; Function Challenge</h2></header>
       <div class="cs-body prose">
         <p>I had the opportunity to participate in the MassRobotics Form &amp; Function Challenge with our UAV project. There I presented my custom flight controller and its health output, which compares live data with a healthy reference. The experience brought together hands-on engineering, system integration, and teamwork, and provided a valuable setting for developing and presenting our work.</p>
-        <figure class="figure"><img src="../images/research-interest/image-15-scaled.jpg" alt="Kamran Agayev at the MassRobotics Form &amp; Function booth with the fixed-wing UAV, its flight controller, LiPo batteries and RC transmitter" width="1200" height="1600" loading="lazy" decoding="async"><figcaption>With our UAV platform during the challenge.</figcaption></figure>
+        <figure class="figure" style="max-width: 400px"><img src="../images/research-interest/image-15-scaled.jpg" alt="Kamran Agayev at the MassRobotics Form &amp; Function booth with the fixed-wing UAV, its flight controller, LiPo batteries and RC transmitter" width="1200" height="1600" loading="lazy" decoding="async"><figcaption>With our UAV platform during the challenge.</figcaption></figure>
       </div>
     </section>
     <section class="cs-section">
