@@ -140,7 +140,7 @@
         <p>The navigation workflow is based on a previously generated map. Nav2 plans a route on the saved map from the rover's position to the selected goal, and the motor-control layer turns its velocity commands into wheel motion. In testing, the rover used Nav2 to drive on its own to a goal on the saved map.</p>
         <figure class="figure"><img src="../images/autonomous-indoor-mapping-rover/image-10-Picsart-AiImageEnhancer.png" alt="Terminal output of the Navigation2 map saver: a 30 by 37 cell map at 0.05 m per pixel saved as map_02.pgm and map_02.yaml" width="1246" height="682" loading="lazy" decoding="async"><figcaption>Map export with the Navigation2 map saver: the occupancy grid is saved as a PGM image with YAML metadata, at 5 cm per grid cell.</figcaption></figure>
         <h3>Mapping workflow</h3>
-        <ol class="workflow"><li>LiDAR scans the test area as the rover moves.</li><li>ROS 2 and SLAM assemble the scans into an occupancy grid map.</li><li>The saved map becomes the basis for route selection and navigation tests.</li><li>Nav2 plans a route on the saved map, and the rover drives to the selected goal on its own.</li></ol>
+        <ol class="workflow"><li>LiDAR scans the test area as the rover moves.</li><li>ROS 2 and SLAM assemble the scans into an occupancy grid map.</li><li>The saved map becomes the basis for route selection and navigation tests.</li><li>A goal is selected on the saved map, and the rover drives there on its own.</li></ol>
       </div>
     </section>
     <section class="cs-section" id="ros2-nodes">
