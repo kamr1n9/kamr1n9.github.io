@@ -65,13 +65,13 @@
     <section class="cs-section">
       <header class="cs-head"><p class="cs-num mono">02</p><h2>System architecture &amp; hardware</h2></header>
       <div class="cs-body prose">
-        <p>The rover is organized around three interconnected subsystems: <strong>sensing and communication, onboard processing</strong>, and <strong>power and mobility</strong>. A Raspberry Pi 5 running ROS 2 on Ubuntu 22.04 processes LiDAR scan data and camera imagery. A wireless laptop connection enables monitoring and visualization through RViz.</p>
+        <p>The rover is organized around three interconnected subsystems: <strong>sensing and communication, onboard processing</strong>, and <strong>power and mobility</strong>. A Raspberry Pi 5 running ROS 2 on Ubuntu 24.04 processes LiDAR scan data and camera imagery. A wireless laptop connection enables monitoring and visualization through RViz.</p>
         <p>For mobility, the motor controller drives four DC motors based on motion commands from the onboard system.</p>
         <!-- Systemdiagramm: Farben = Werte aus :root in css/style.css (Akzent = mein Teil) -->
         <figure class="figure" style="max-width: 460px">
           <svg viewBox="0 0 424 400" width="100%" role="img" aria-labelledby="rover-sys-title rover-sys-desc" style="display: block">
             <title id="rover-sys-title">Indoor Mapping Rover system overview</title>
-            <desc id="rover-sys-desc">LiDAR scans and camera images enter ROS 2 on a Raspberry Pi 5 running Ubuntu 22.04. Custom ROS 2 nodes and the message exchange between them, my part, connect SLAM mapping, YOLOv5 object detection and Nav2 navigation. A laptop shows the data in RViz over Wi-Fi. The Pi sends drive commands to the motor controller for the four DC motors.</desc>
+            <desc id="rover-sys-desc">LiDAR scans and camera images enter ROS 2 on a Raspberry Pi 5 running Ubuntu 24.04. Custom ROS 2 nodes and the message exchange between them, my part, connect SLAM mapping, YOLOv5 object detection and Nav2 navigation. A laptop shows the data in RViz over Wi-Fi. The Pi sends drive commands to the motor controller for the four DC motors.</desc>
             <defs>
               <marker id="rover-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#94a3b8"/></marker>
             </defs>
@@ -119,7 +119,7 @@
               <text x="74" y="53">2D range scans</text>
               <text x="212" y="53">image capture</text>
               <text x="350" y="53">RViz monitoring</text>
-              <text x="212" y="278">ROS 2 · Ubuntu 22.04</text>
+              <text x="212" y="278">ROS 2 · Ubuntu 24.04</text>
               <text x="212" y="377">drives 4 DC motors</text>
             </g>
             <g text-anchor="middle" fill="#475569" font-size="12">
