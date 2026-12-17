@@ -20,6 +20,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../css/style.css?v=20261212b">
+  <style>
+    /* Code-Ausschnitte als Text statt als IDE-Screenshot */
+    .prose pre { margin: 0; padding: 14px 16px; overflow-x: auto; background: var(--tile); border: 1px solid var(--line); border-radius: var(--radius); font-family: var(--mono); font-size: 13px; line-height: 1.6; color: var(--ink); font-variant-ligatures: none; }
+    .prose pre code { padding: 0; background: none; font-size: inherit; }
+  </style>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -54,10 +59,104 @@
     <section class="cs-section">
       <header class="cs-head"><p class="cs-num mono">01</p><h2>Overview</h2></header>
       <div class="cs-body prose">
-        <p>For this project I decided to run four concurrent FreeRTOS tasks run on a single STM32F407 microcontroller: one controls an LED with an adjustable blink interval, one logs system information over UART, one processes user button events, and one monitors CPU utilization and task execution statistics.</p>
+        <p>For this project I decided to run four concurrent FreeRTOS tasks on a single STM32F407 microcontroller: one controls an LED with an adjustable blink interval, one logs system information over UART, one processes user button events, and one monitors CPU utilization and task execution statistics.</p>
         <p>My goal was to gain a better understanding of how FreeRTOS manages multiple tasks in an embedded system. The application separates interrupt-level processing from task-level execution, uses a mutex to protect shared data, and provides visibility into task scheduling and CPU usage during operation.</p>
         <div class="box"><p class="box__label">Technical highlights</p><ul><li><strong>STM32F407VG</strong> microcontroller with ARM Cortex-M4 running at 84 MHz</li><li><strong>FreeRTOS</strong> with four application tasks and preemptive scheduling</li><li><strong>EXTI0 interrupt</strong> for button input with 250 ms software debouncing</li><li><strong>Mutex synchronization</strong> for the shared LED blink interval</li><li><strong>USART2</strong> at 115200 baud for live debugging and runtime statistics</li><li><strong>TIM2</strong> 32-bit free-running counter at 100 kHz for per-task CPU monitoring</li></ul></div>
-        <figure class="figure"><img src="../images/multitasking-embedded-system/Screenshot-2026-10-22-064044.jpg" alt="System architecture diagram: FreeRTOS tasks, shared state, synchronization, runtime-statistics timer, GPIO, UART, and interrupt handling on the STM32F407VG" width="1189" height="753" loading="lazy" decoding="async"><figcaption>System architecture — FreeRTOS tasks, shared state, synchronization, runtime-statistics timer, GPIO, UART, and interrupt handling on the STM32F407VG.</figcaption></figure>
+        <!-- Systemarchitektur als SVG, aus dem Code im GitHub-Repo abgeleitet; Farben wie die Diagramme auf der Research- und Rover-Seite -->
+        <figure class="figure">
+          <div style="overflow-x: auto">
+          <svg viewBox="0 0 720 408" width="100%" role="img" aria-labelledby="mt-arch-title mt-arch-desc" style="display: block; min-width: 560px">
+            <title id="mt-arch-title">System architecture of the FreeRTOS application on the STM32F407VG</title>
+            <desc id="mt-arch-desc">Four FreeRTOS tasks at the same priority. The Logging Task and the LED Task read the shared variable led_blink_interval, and the Button Task adds 100 ms to it; all three use the mutex ledIntervalMutex. The Monitor Task reads the run-time counter of TIM2 and, like the Logging Task, reports over USART2 to a serial terminal on the PC. The LED Task toggles the orange LED on PD13. The user button on PA0 triggers the EXTI0 interrupt, whose callback debounces for 250 ms and only sets the flag interrupt_triggered; the Button Task checks this flag every millisecond.</desc>
+            <defs>
+              <marker id="mt-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#94a3b8"/></marker>
+            </defs>
+            <rect x="0.5" y="0.5" width="719" height="407" rx="10" fill="#f8fafc" stroke="#e2e8f0"/>
+
+            <!-- Pfeile -->
+            <g fill="none" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#mt-arrow)">
+              <path d="M272 86V130"/>
+              <path d="M448 86V130"/>
+              <path d="M624 130V86"/>
+              <path d="M96 238V192"/>
+              <path d="M150 192V214H232V238"/>
+              <path d="M300 192V238"/>
+              <path d="M448 192V238"/>
+              <path d="M272 300V346"/>
+              <path d="M448 300V346"/>
+            </g>
+            <g fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#mt-arrow)">
+              <path d="M624 238V192"/>
+              <path d="M624 346V300"/>
+            </g>
+
+            <!-- Gemeinsame Variable, durch den Mutex geschuetzt -->
+            <rect x="192" y="30" width="512" height="54" rx="8" fill="#c2410c" fill-opacity="0.07" stroke="#c2410c" stroke-width="2"/>
+            <!-- Tasks und Peripherie -->
+            <g fill="#ffffff" stroke="#cbd5e1" stroke-width="1.25">
+              <rect x="16" y="132" width="160" height="58" rx="8"/>
+              <rect x="192" y="132" width="160" height="58" rx="8"/>
+              <rect x="368" y="132" width="160" height="58" rx="8"/>
+              <rect x="544" y="132" width="160" height="58" rx="8"/>
+              <rect x="16" y="240" width="160" height="58" rx="8"/>
+              <rect x="192" y="240" width="160" height="58" rx="8"/>
+              <rect x="368" y="240" width="160" height="58" rx="8"/>
+              <rect x="544" y="240" width="160" height="58" rx="8"/>
+            </g>
+            <!-- Hardware ausserhalb des Mikrocontrollers -->
+            <g fill="#ffffff" stroke="#94a3b8" stroke-width="1.25" stroke-dasharray="4 3">
+              <rect x="192" y="348" width="160" height="44" rx="8"/>
+              <rect x="368" y="348" width="160" height="44" rx="8"/>
+              <rect x="544" y="348" width="160" height="44" rx="8"/>
+            </g>
+
+            <!-- Beschriftungen -->
+            <g font-size="12" fill="#64748b">
+              <text x="96" y="54" text-anchor="middle">shared data,</text>
+              <text x="96" y="70" text-anchor="middle">mutex-protected</text>
+              <text x="16" y="120">FreeRTOS tasks · same priority</text>
+              <text x="96" y="375" text-anchor="middle">hardware</text>
+            </g>
+            <g text-anchor="middle" fill="#0f172a" font-size="13.5" font-weight="600" style="font-family: var(--mono)">
+              <text x="448" y="53">led_blink_interval</text>
+            </g>
+            <g text-anchor="middle" fill="#0f172a" font-size="14" font-weight="600">
+              <text x="96" y="157">Monitor Task</text>
+              <text x="272" y="157">Logging Task</text>
+              <text x="448" y="157">LED Task</text>
+              <text x="624" y="157">Button Task</text>
+              <text x="96" y="265">TIM2</text>
+              <text x="272" y="265">USART2</text>
+              <text x="448" y="265">GPIO PD13</text>
+              <text x="624" y="265">EXTI0 interrupt</text>
+            </g>
+            <g text-anchor="middle" fill="#0f172a" font-size="13" font-weight="600">
+              <text x="272" y="375">Serial terminal (PC)</text>
+              <text x="448" y="375">Orange LED</text>
+              <text x="624" y="375">User button (PA0)</text>
+            </g>
+            <g text-anchor="middle" fill="#475569" font-size="12">
+              <text x="448" y="72">ledIntervalMutex: osMutexWait / osMutexRelease</text>
+              <text x="96" y="176">CPU use, every 2 s</text>
+              <text x="272" y="176">UART, every 500 ms</text>
+              <text x="448" y="176">toggles the LED</text>
+              <text x="624" y="176">checks flag every 1 ms</text>
+              <text x="96" y="284">32-bit · 100 kHz</text>
+              <text x="272" y="284">115200 baud</text>
+              <text x="448" y="284">LED output</text>
+              <text x="624" y="284">250 ms debounce</text>
+            </g>
+            <g font-size="11.5" fill="#475569">
+              <text x="280" y="112">read</text>
+              <text x="456" y="112">read</text>
+              <text x="632" y="112">+100 ms</text>
+              <text x="90" y="219" text-anchor="end">run time</text>
+              <text x="616" y="219" text-anchor="end" style="font-family: var(--mono)">interrupt_triggered</text>
+            </g>
+          </svg>
+          </div>
+          <figcaption>System architecture, simplified. Orange: the shared blink interval, protected by a mutex. Dashed: the interrupt path; the callback only sets the flag, and the Button Task changes the interval.</figcaption>
+        </figure>
       </div>
     </section>
     <section class="cs-section">
@@ -77,27 +176,54 @@
         <p>For button input, I configured an external interrupt (EXTI) on GPIO PA0. When a button press is detected, the interrupt handler checks a 250 ms debounce interval before setting a flag.</p>
         <p>The Button Task periodically checks this flag and updates the LED blink interval when a valid press has been registered.</p>
         <aside class="callout"><p class="callout__label">DESIGN DECISION</p><p>I chose to keep the interrupt handler short and perform the main processing inside the Button Task. This separates interrupt handling from application logic and avoids unnecessary work inside the ISR.</p></aside>
-        <figure class="figure"><img src="../images/multitasking-embedded-system/fig-1.png" alt="Code snippet: reading led_blink_interval inside osMutexWait and osMutexRelease" loading="lazy"><figcaption>Mutex Protection</figcaption></figure>
-        <figure class="figure"><img src="../images/multitasking-embedded-system/fig-2.png" alt="Code snippet: Button Task checking interrupt_triggered and updating led_blink_interval under mutex" loading="lazy"><figcaption>Deferred Interrupt Processing</figcaption></figure>
-        <figure class="figure"><img src="../images/multitasking-embedded-system/fig-3.png" alt="Code snippet: EXTI handler with 250 ms debounce window setting interrupt_triggered" loading="lazy"></figure>
+        <figure class="figure"><pre><code>/*small delay so system does not completely lock */
+osDelay(500);
+
+osMutexWait(ledIntervalMutex, osWaitForever);
+interval = led_blink_interval;
+osMutexRelease(ledIntervalMutex);
+
+dummy_load_increase(interval);//printing led blink interval multiple times</code></pre><figcaption>Mutex Protection</figcaption></figure>
+        <figure class="figure"><pre><code>for(;;)
+{
+    if(interrupt_triggered==1)
+    {
+        interrupt_triggered=0;
+        osMutexWait(ledIntervalMutex, osWaitForever);
+        led_blink_interval += 100;
+        osMutexRelease(ledIntervalMutex);
+    }
+    osDelay(1);
+}</code></pre><figcaption>Deferred Interrupt Processing</figcaption></figure>
+        <figure class="figure"><pre><code>void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
+{
+    if (GPIO_Pin == GPIO_PIN_0)
+    {
+        if ((HAL_GetTick() - last_button_tick) &gt;= 250)   // 250ms debounce window
+        {
+            interrupt_triggered = 1;
+            last_button_tick = HAL_GetTick();
+        }
+    }
+}</code></pre><figcaption>Interrupt Callback</figcaption></figure>
         <figure class="figure"><img src="../images/multitasking-embedded-system/Screenshot-2026-08-28-102509-1-e1792777157610.png" alt="Live UART runtime report and CPU usage distribution captured during system operation" width="690" height="553" loading="lazy" decoding="async"></figure>
         <div class="stats"><div class="stat"><strong>7%</strong><span>CPU Utilization<small>93% idle time</small></span></div><div class="stat"><strong>4</strong><span>Application Tasks<small>LED / Logging / Button / Monitor</small></span></div><div class="stat"><strong>100 kHz</strong><span>Runtime Timer<small>TIM2, 32-bit counter</small></span></div></div>
         <p>During testing, the system reported approximately 7% CPU utilization. I also tested the button input multiple times and observed that the LED blink interval changed while logging and monitoring continued running.</p>
       </div>
     </section>
     <section class="cs-section">
-      <header class="cs-head"><p class="cs-num mono">04</p><h2>What I learned</h2></header>
+      <header class="cs-head"><p class="cs-num mono">04</p><h2>Video</h2></header>
+      <div class="cs-body prose">
+        <figure class="figure"><div class="embed"><iframe src="https://drive.google.com/file/d/1oXUmiNnFeP4cX7Pn2_nkjcvk8thcreMu/preview" title="Multitasking Embedded System — test video" loading="lazy" allow="autoplay; fullscreen" allowfullscreen></iframe></div></figure>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">05</p><h2>What I learned</h2></header>
       <div class="cs-body prose">
         <p>This project helped me better understand how an RTOS works in practice. Before building it, I mostly thought about multitasking at a high level. Implementing the tasks, shared data protection, and CPU monitoring made those ideas much more concrete.</p>
         <p>One of the most useful things I learned was how to separate interrupt handling from task-level processing. Instead of doing too much work inside the ISR, I kept it short and let the Button Task handle the actual update. That showed me why deferred interrupt processing is a common pattern in embedded systems.</p>
         <p>This project also reinforced a few practical lessons for me: keep ISRs short, protect shared data explicitly, and measure system behavior instead of assuming it. Overall, it gave me a stronger foundation in RTOS-based embedded design and made me more comfortable working with real-time firmware concepts.</p>
         <p class="link-row"><a class="btn" href="https://github.com/kamr1n9/STM32-FreeRTOS-Multitasking" target="_blank" rel="noopener">View on GitHub</a></p>
-      </div>
-    </section>
-    <section class="cs-section">
-      <header class="cs-head"><p class="cs-num mono">05</p><h2>Video</h2></header>
-      <div class="cs-body prose">
-        <figure class="figure"><div class="embed"><iframe src="https://drive.google.com/file/d/1oXUmiNnFeP4cX7Pn2_nkjcvk8thcreMu/preview" title="Multitasking Embedded System — test video" loading="lazy" allow="autoplay; fullscreen" allowfullscreen></iframe></div></figure>
       </div>
     </section>
   </article>
