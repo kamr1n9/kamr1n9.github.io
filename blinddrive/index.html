@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BlindDrive – Kamran Agayev</title>
+  <meta name="description" content="Fail-safe sensor fusion for a ground vehicle in ROS 2 and Gazebo: my own extended Kalman filter notices failing sensors, stops trusting them, takes them back once they are healthy, and slows down or stops the vehicle when too little is left.">
+  <link rel="canonical" href="https://kamranaghayev.co/blinddrive/">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://kamranaghayev.co/blinddrive/">
+  <meta property="og:title" content="BlindDrive – Kamran Agayev">
+  <meta property="og:description" content="Fail-safe sensor fusion for a ground vehicle in ROS 2 and Gazebo: my own extended Kalman filter notices failing sensors, stops trusting them, takes them back once they are healthy, and slows down or stops the vehicle when too little is left.">
+  <meta property="og:image" content="https://kamranaghayev.co/images/projects/blinddrive.jpg">
+  <meta property="og:image:width" content="960">
+  <meta property="og:image:height" content="540">
+  <meta property="og:image:alt" content="BlindDrive – Kamran Agayev">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css?v=20261212b">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../" aria-label="Kamran Agayev – home"><span class="brand__mark" aria-hidden="true">KA</span>Kamran Agayev</a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="../#about">About</a>
+      <a href="../#skills">Skills</a>
+      <a href="../#projects">Projects</a>
+      <a href="../#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap page-head page-head--split">
+    <div class="page-head__text">
+      <a class="back mono" href="../#projects">← All projects</a>
+      <p class="mono accent">ROBOTICS · SENSOR FUSION</p>
+      <h1>BlindDrive: Fail-Safe Sensor Fusion</h1>
+      <p class="lead">A ground vehicle fuses a gyro, wheel odometry, GPS and LiDAR odometry in my own extended Kalman filter. When a sensor fails, the filter notices, stops trusting it, takes it back once it is healthy again, and slows the vehicle down or stops it when too little is left to drive safely.</p>
+      <ul class="chips"><li>ROS 2 Jazzy</li><li>Gazebo Harmonic</li><li>Python</li><li>Extended Kalman filter</li><li>KISS-ICP</li><li>UrbanNav</li></ul>
+    </div>
+    <div class="page-head__media">
+      <figure class="figure figure--hero"><video src="../images/blinddrive/gps-jump-comparison.mp4" poster="../images/blinddrive/gps-jump-comparison.jpg" width="1128" height="628" controls preload="metadata" playsinline aria-label="The same GPS jump in Gazebo, side by side: with fault detection the vehicle stays in its lane, without it the vehicle leaves the road"></video><figcaption>The same GPS jump in Gazebo, 7.2 m for 5 s, with and without fault detection. With it, GPS is excluded 0.2 s after the jump and the vehicle stays in its lane; without it, the filter follows the jump and the vehicle leaves the road. Sped up 2.6× to about real time.</figcaption></figure>
+    </div>
+  </div>
+
+  <article class="wrap cs">
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">01</p><h2>Project overview</h2></header>
+      <div class="cs-body prose">
+        <p>Autonomous vehicles rely on sensors that fail in ordinary ways. GPS drops out in a tunnel or jumps several metres off next to tall buildings, a LiDAR returns noise in fog, and a gyro slowly drifts. A filter that fuses them blindly follows every one of those errors. BlindDrive is a localization stack that treats each failure as part of the job: notice it, stop trusting that sensor, take it back once it is healthy, and slow down or stop the vehicle when too few healthy sensors are left.</p>
+        <p>The core, which holds the filter, the fault detection and the safety state machine, is plain Python with no ROS. I tested it first in a closed-loop 2D simulation. In <strong>ROS 2 Jazzy</strong> and <strong>Gazebo Harmonic</strong> the same core runs inside ROS 2 nodes, and the vehicle drives the test course on its own estimate, not on the ground truth. A fault-injection node between Gazebo and the filter breaks the sensors on purpose. As a last step, the same nodes ran on a real car's recording through a 1.86 km tunnel in Hong Kong.</p>
+        <p><strong>Why this project.</strong> Sensor fusion is easy to get working while every sensor is healthy. I wanted to build the part that decides what happens when one is not, and to measure it honestly: thresholds frozen before the test drives, every number checked against ground truth, and the failures written down next to the successes.</p>
+        <div class="stats"><div class="stat"><strong>36 of 36</strong><span>fault windows detected<small>GPS within 0.3 s · fog within 0.5 s</small></span></div><div class="stat"><strong>0.2–0.4 m</strong><span>median max error per fault<small>robot_localization: 0.8–6.6 m</small></span></div><div class="stat"><strong>6.2 m</strong><span>longest stop from 5 m/s<small>median 2.8 m over 12 safe stops</small></span></div></div>
+        <h3>What I built</h3>
+        <p>A solo project in seven phases, from a 2D simulation to a real recording.</p>
+        <div class="box-grid"><div class="box"><p class="box__label">Own EKF</p><p>State [x, y, θ, v, ω, b<sub>g</sub>]. The gyro is a measurement, not a control input, so it can be checked and excluded like any other sensor.</p></div><div class="box"><p class="box__label">Fault detection</p><p>A χ² gate, a CUSUM test, timeouts and a gyro bias limit for every sensor, with a trial period before a sensor is trusted again.</p></div><div class="box"><p class="box__label">Safety node</p><p>NORMAL, DEGRADED and SAFE_STOP between the path follower and the vehicle, based on how many healthy sensors still measure speed and yaw rate.</p></div><div class="box"><p class="box__label">Evaluation</p><p>A fault-injection node, 36 randomized Gazebo drives, a comparison with robot_localization and a replay of real sensor data.</p></div></div>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">02</p><h2>System architecture</h2></header>
+      <div class="cs-body prose">
+        <p>Gazebo, or the real recording, publishes the raw sensor data. The fault-injection node sits between Gazebo and everything else and applies the drive's scenario: a GPS dropout in the tunnel, a jump of several metres, a slowly growing offset, fog on the LiDAR or a drifting gyro. The LiDAR front end checks the quality of every scan and removes the ground before <strong>KISS-ICP</strong> turns the scans into speed and yaw rate. The fusion node runs the core. The path follower steers on its estimate, and the safety node limits the follower's commands to what the current mode allows.</p>
+        <!-- Node-Graph: Farben = Werte aus :root in css/style.css (Akzent = eigene Nodes) -->
+        <figure class="figure" style="max-width: 640px">
+          <div style="overflow-x: auto">
+          <svg viewBox="0 0 640 430" width="100%" role="img" aria-labelledby="bd-ng-title bd-ng-desc" style="display: block; min-width: 520px">
+            <title id="bd-ng-title">BlindDrive node graph</title>
+            <desc id="bd-ng-desc">Gazebo Harmonic, or the UrbanNav recording, publishes raw sensor data on /raw/*. The fault_injection node applies the scenario's faults and publishes /sensors/*. The LiDAR scan goes through lidar_frontend, which checks scan quality and removes the ground, and KISS-ICP, which computes LiDAR odometry. The fusion_node takes IMU, wheel and GPS data, the scan quality and the LiDAR odometry; inside it, the sensor monitors (chi-squared gate, CUSUM, timeout, bias limit) test every measurement before the own EKF uses it. The path_follower steers on the estimate and sends /cmd_vel_raw to the safety_node, which also reads the filter's health and sends /cmd_vel back to the vehicle in Gazebo.</desc>
+            <defs>
+              <marker id="bd-ng-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#94a3b8"/></marker>
+            </defs>
+            <rect x="0.5" y="0.5" width="639" height="429" rx="10" fill="#f8fafc" stroke="#e2e8f0"/>
+            <g fill="none" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#bd-ng-arrow)">
+              <path d="M316 60V95"/>
+              <path d="M95 144V183"/>
+              <path d="M430 144V183"/>
+              <path d="M170 207H269"/>
+              <path d="M95 230V259"/>
+              <path d="M170 283H269"/>
+              <path d="M432 246H449"/>
+              <path d="M450 266H433"/>
+              <path d="M340 306V349"/>
+              <path d="M532 306V349"/>
+              <path d="M420 373H451"/>
+              <path d="M612 373H626V36H613"/>
+            </g>
+            <g font-size="11.5" fill="#475569" style="font-family: var(--mono)">
+              <text x="324" y="82">/raw/*</text>
+              <text x="103" y="168">/sensors/scan</text>
+              <text x="438" y="168">/sensors/imu · wheel · gps</text>
+              <text x="220" y="200" text-anchor="middle">ScanQuality</text>
+              <text x="103" y="249">/lidar/points</text>
+              <text x="220" y="276" text-anchor="middle">/lidar/odom</text>
+              <text x="540" y="332">health</text>
+              <text x="436" y="414" text-anchor="middle">/cmd_vel_raw</text>
+              <text x="620" y="82" text-anchor="end">/cmd_vel</text>
+            </g>
+            <text x="348" y="332" font-size="12" fill="#64748b">estimate</text>
+            <rect x="20" y="12" width="592" height="48" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.25"/>
+            <rect x="20" y="260" width="150" height="46" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.25"/>
+            <g fill="#c2410c" fill-opacity="0.07" stroke="#c2410c" stroke-width="2">
+              <rect x="20" y="96" width="592" height="48" rx="10"/>
+              <rect x="20" y="184" width="150" height="46" rx="8"/>
+              <rect x="270" y="184" width="342" height="122" rx="10"/>
+              <rect x="260" y="350" width="160" height="46" rx="8"/>
+              <rect x="452" y="350" width="160" height="46" rx="8"/>
+            </g>
+            <g fill="#ffffff" stroke="#cbd5e1" stroke-width="1.25">
+              <rect x="284" y="218" width="148" height="72" rx="8"/>
+              <rect x="450" y="218" width="148" height="72" rx="8"/>
+            </g>
+            <g text-anchor="middle" fill="#0f172a" font-size="14" font-weight="600">
+              <text x="316" y="32">Gazebo Harmonic · or the UrbanNav recording</text>
+              <text x="316" y="116">fault_injection</text>
+              <text x="95" y="204">lidar_frontend</text>
+              <text x="95" y="280">KISS-ICP</text>
+              <text x="441" y="205">fusion_node</text>
+              <text x="340" y="369">path_follower</text>
+              <text x="532" y="369">safety_node</text>
+            </g>
+            <g text-anchor="middle" fill="#0f172a" font-size="13" font-weight="600">
+              <text x="358" y="240">sensor monitors</text>
+              <text x="524" y="240">own EKF</text>
+            </g>
+            <g text-anchor="middle" fill="#475569" font-size="12">
+              <text x="316" y="50">vehicle with IMU, wheel encoders, GPS and a 16-line LiDAR</text>
+              <text x="316" y="134">GPS dropout, jump and drift · LiDAR fog · gyro drift</text>
+              <text x="95" y="221">checks every scan</text>
+              <text x="95" y="297">LiDAR odometry</text>
+              <text x="358" y="258">χ² gate · CUSUM</text>
+              <text x="358" y="276">timeout · bias limit</text>
+              <text x="524" y="258">x, y, θ, v, ω, b_g</text>
+              <text x="524" y="276">tests, then updates</text>
+              <text x="340" y="387">steers on the estimate</text>
+              <text x="532" y="387">speed limit per mode</text>
+            </g>
+          </svg>
+          </div>
+          <figcaption>Node graph, simplified. Orange: the nodes I wrote; grey: Gazebo and KISS-ICP. The fusion node and the safety node are thin ROS 2 wrappers around the same Python core that runs in the 2D simulation.</figcaption>
+        </figure>
+        <div class="fig-grid"><figure class="figure"><img src="../images/blinddrive/course-overview.png" alt="The Gazebo test course from above: an oval road with a tunnel over the lower straight and a translucent fog zone over the upper straight" width="1280" height="720" loading="lazy" decoding="async"><figcaption>The test course from above: a 6 m wide oval road with a 50 m tunnel over the lower straight, where GPS drops out, and a 50 m fog zone over the upper straight for the LiDAR. Gazebo simulates neither; the fault-injection node applies both.</figcaption></figure><figure class="figure"><img src="../images/blinddrive/course-start.png" alt="The simulated vehicle, a blue box with a LiDAR on a mast, on the Gazebo test course in front of the tunnel" width="1280" height="720" loading="lazy" decoding="async"><figcaption>The vehicle at the start line, with the tunnel ahead. The 16-line LiDAR sits on the mast.</figcaption></figure></div>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">03</p><h2>Fault detection &amp; recovery</h2></header>
+      <div class="cs-body prose">
+        <p>Every sensor has its own monitor. Innovation and update are separate steps in the filter, so each measurement is tested before it touches the state.</p>
+        <div class="table-wrap"><table><caption>One monitor per sensor · a sensor is readmitted after a run of plausible measurements</caption><tbody><tr><th scope="row">χ² gate on the NIS (99.9 %)</th><td>Catches single outliers and jumps: the measurement is rejected, and three in a row exclude the sensor.</td></tr><tr><th scope="row">CUSUM on the NIS</th><td>Catches slow, small inconsistencies the gate misses: the sensor is excluded for drift.</td></tr><tr><th scope="row">Timeout</th><td>Catches dropouts: the sensor is excluded.</td></tr><tr><th scope="row">Gyro bias limit (0.02 rad/s)</th><td>Catches a drift the filter has absorbed into its bias state: the gyro is excluded.</td></tr></tbody></table></div>
+        <h3>Taking a sensor back</h3>
+        <p>Excluding a sensor is the easy half. After a tunnel, GPS has to pass two tests at once: the change between two fixes must match the change of the estimate (relative test), and the fix itself must pass the gate (absolute test). Either test alone fails in a known way. The relative test readmits a GPS that comes back with a constant offset, for example from multipath at the tunnel exit; the absolute test can lock out a good GPS after a long dropout. Even with both, an offset below about 4 m cannot be told from the filter's own drift. So <strong>every readmission stays on trial for 10 s</strong>: the filter keeps a copy of itself from just before it, and if GPS fails again within the trial, it returns to that copy.</p>
+        <h3>When the filter itself was wrong</h3>
+        <p>Two later additions handle the cases where the estimate, not the sensor, is the problem.</p>
+        <div class="box-grid"><div class="box"><p class="box__label">Rollback after a GPS drift</p><p>The filter follows a slow GPS offset before any test can see it. On a drift alarm it returns to where the CUSUM began to rise, at most 30 s back, applies every other sensor's measurements again without GPS, and treats GPS as dropped out. Going back 30 s takes 141 ms.</p></div><div class="box"><p class="box__label">Reset from GPS</p><p>After a long dropout with nothing measuring the speed, the filter can be a kilometre off. When GPS is readmitted with a position σ above 10 m, the filter starts over from a line fit through the fixes, because a Kalman update that large is outside what the linearization supports.</p></div></div>
+        <figure class="figure"><img src="../images/blinddrive/combined.png" alt="Scenario combined in the 2D simulation: the track, the position error against the filter's own uncertainty, the NIS of GPS and LiDAR against the 99.9 % gate, the status of every sensor and the vehicle speed over 140 s" width="1400" height="820" loading="lazy" decoding="async"><figcaption>One 2D drive with two tunnels, two fog banks and a GPS jump at the tunnel exit. Every fault is excluded within 0.3 s (red bars), the vehicle drives at half speed while a sensor is out, and the error stays below 0.5 m; without fault detection the GPS jump pulls it 5.4 m off.</figcaption></figure>
+        <aside class="callout"><p class="callout__label">KEY MESSAGE</p><p>Fault detection matters most for faults that look like valid data. A GPS jump is a clean, confident, wrong measurement: without a gate the filter follows it 7 m off. A dropout needs no detection to be harmless, only to be known. There, detection decides the vehicle's mode and how GPS comes back.</p></aside>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">04</p><h2>Fail-safe behaviour</h2></header>
+      <div class="cs-body prose">
+        <p>A fault can only be noticed where a quantity is measured twice. The safety state machine therefore counts the healthy sources for the speed (wheel, LiDAR, GPS) and for the yaw rate (gyro, wheel, LiDAR). It runs as its own node between the path follower and the vehicle and reads nothing from the filter but its health message.</p>
+        <ol class="steps" style="--cols: 3"><li><span class="mono">NORMAL</span>All sensors healthy: full speed, 5 m/s.</li><li><span class="mono">DEGRADED</span>A sensor excluded: half speed. Back to NORMAL only after 3 s with all sensors healthy.</li><li><span class="mono">SAFE_STOP</span>Speed or yaw rate left with one sensor, σ above 1 m, or 30 s without GPS: ramp to zero, hold until an operator releases it.</li></ol>
+        <p>Every limit is a parameter with its reason written next to it. σ<sub>max</sub> is 1 m because the road is 6 m wide: at 3σ the vehicle stays on it wherever the filter puts it. Half speed because stopping from 2.5 m/s takes 1.6 m instead of 6.3 m, and a second fault has half the distance to do harm before it is found. Of all pairs of failed sensors only GPS and gyro together let the vehicle drive on; fog inside the tunnel leaves the wheel as the only speed sensor, and the vehicle stops.</p>
+        <figure class="figure"><img src="../images/blinddrive/double-fault.png" alt="Scenario double_fault in the 2D simulation: GPS and LiDAR fail together in the tunnel, both are excluded, the mode switches to safe stop and the speed ramps from 5 m/s to zero" width="1400" height="820" loading="lazy" decoding="async"><figcaption>Fog inside the tunnel in the 2D simulation: GPS and LiDAR fail together, the state machine switches to SAFE_STOP 0.35 s after the faults begin, and the vehicle stands still about 3 s later instead of driving on blind. In Gazebo the same stop from 5 m/s takes 2.5 s and 6.2 m.</figcaption></figure>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">05</p><h2>Results in Gazebo</h2></header>
+      <div class="cs-body prose">
+        <p>The evaluation followed the rules of a test set. A tuning set of 10 random drives came first. Then the code and every setting were frozen, with SHA-256 checksums, and 36 new drives ran: 6 without a fault, 6 for each of the four faults the thresholds were set on, and 6 with one they were not set on, a GPS offset that grows slowly and then vanishes. Each drive was played back into four filters with the same input: my EKF, the same EKF without fault detection, and <strong>robot_localization</strong>, the standard ROS package, with and without its rejection thresholds. 3.8 hours of Gazebo in total.</p>
+        <div class="table-wrap"><table><caption>Medians over the test drives · detected after: fault start → sensor excluded · error: max in the fault window + 5 s</caption><thead><tr><th>Fault</th><th>Detected after</th><th>Own EKF</th><th>Own EKF, no FD</th><th>robot_localization</th><th>… + thresholds</th></tr></thead><tbody><tr><th scope="row">GPS dropout</th><td>0.26 s</td><td class="hi">0.44 m</td><td>0.51 m</td><td>3.39 m</td><td>3.30 m</td></tr><tr><th scope="row">GPS jump</th><td>0.27 s</td><td class="hi">0.20 m</td><td>3.16 m</td><td>6.59 m</td><td>3.51 m</td></tr><tr><th scope="row">Fog (LiDAR)</th><td>0.43 s</td><td class="hi">0.17 m</td><td>0.21 m</td><td>0.77 m</td><td>0.77 m</td></tr><tr><th scope="row">Gyro drift</th><td>9.21 s</td><td class="hi">0.27 m</td><td>0.27 m</td><td>0.90 m</td><td>1.39 m</td></tr><tr><th scope="row">GPS drift (not tuned for)</th><td>4.19 s</td><td class="hi">4.27 m</td><td>9.07 m</td><td>9.37 m</td><td>11.15 m</td></tr><tr><th scope="row">Normal driving (RMSE)</th><td>–</td><td class="hi">0.11 m</td><td>0.13 m</td><td>0.32 m</td><td>0.37 m</td></tr></tbody></table></div>
+        <figure class="figure" style="max-width: 560px"><img src="../images/blinddrive/batch-max-error.png" alt="Dot plot of the max position error per fault window for four filters and five faults, log scale from 0.1 to 20 m; the own EKF has the lowest median for every fault" width="1125" height="1050" loading="lazy" decoding="async"><figcaption>Max position error per fault window in the 36 test drives, log scale: every dot a window, the bar the median. Much of the gap to robot_localization is the LiDAR odometry, which robot_localization does not get here; fault detection itself counts most for the GPS jump.</figcaption></figure>
+        <h3>What went wrong</h3>
+        <ul>
+          <li><strong>A slow GPS drift, the one fault no threshold was set for.</strong> It was detected in all six drives, but only at an offset of 0.7–3.3 m: the filter followed it as it would follow the real position, and once the drift ended, the correct fixes looked like a jump and were rejected. Three vehicles stopped 2.1–5.3 m off the centre line.</li>
+          <li><strong>The LiDAR at the tunnel entry.</strong> In 17 of 36 drives KISS-ICP read the speed 1–2 m/s low at the tunnel entry, and the LiDAR was excluded. That was right, since the sensor was wrong, but these exclusions make up most of the 27 false alarms (0.75 per drive).</li>
+        </ul>
+        <p>The GPS drift got its fix after the freeze: the rollback described above. Because it was designed on the six test drives, I drew six fresh drives to check it independently. With GPS drift, the median max error fell from 4.3 m (the six test drives) to 0.8 m (all 12), and no vehicle stood more than 1 m off the centre line. The price is more stops when GPS stays out long, because 18–28 s of dead reckoning take σ past 1 m.</p>
+        <figure class="figure"><img src="../images/blinddrive/rollback-timeline.png" alt="Position error over time in a drive with GPS drift, log scale: with the rollback the own EKF stays below 1 m, without fault detection it grows to about 6 m and robot_localization to about 9 m" width="1200" height="435" loading="lazy" decoding="async"><figcaption>Position error over time in the drive with the median error among those with GPS drift (grey: the drift), log scale. With the rollback my EKF stays below 1 m; without fault detection and in robot_localization the offset grows to 7–9 m.</figcaption></figure>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">06</p><h2>A real car through a tunnel</h2></header>
+      <div class="cs-body prose">
+        <p>Simulation shows that the logic works, not how well it works on a real vehicle. So the same nodes ran on <strong>UrbanNav HK-Tunnel-1</strong>, a public recording of a car in Hong Kong driving through the 1.86 km Cross-Harbour Tunnel: an Xsens IMU, a Velodyne HDL-32E LiDAR, a u-blox F9P GPS receiver at 1 Hz, a post-processed NovAtel SPAN-CPT as the reference, and no wheel odometry. I wrote an importer that turns the 18 GB ROS 1 bag into a recording with the topics of a Gazebo drive, so the same launch chain and evaluation scripts run on it. The car in the recording drives on whatever the safety node says, so this checks the estimate and the decisions, not the stops.</p>
+        <div class="stats"><div class="stat"><strong>1.14 m</strong><span>RMSE on the open road<small>the receiver alone: 1.15 m · heading 0.97°</small></span></div><div class="stat"><strong>2.0 s</strong><span>to detect a 7.2 m GPS jump<small>all five shifted fixes rejected</small></span></div><div class="stat"><strong>2.6 m</strong><span>RMSE after the tunnel<small>with the reset from GPS · receiver 1.5 m</small></span></div></div>
+        <p>The drive, from the open road through the tunnel and back into the open:</p>
+        <ol class="steps" style="--cols: 4"><li><span class="mono">5–115.6 s</span>Open road: as good as the GPS receiver.</li><li><span class="mono">107.0 s</span>LiDAR excluded at the tunnel approach; SAFE_STOP at 107.6 s.</li><li><span class="mono">115.6–285 s</span>Tunnel: nothing measures the speed, up to 1.2 km off.</li><li><span class="mono">294.0 s</span>GPS back with σ 522 m: the filter starts over from GPS.</li></ol>
+        <h3>What the real data taught me</h3>
+        <ul>
+          <li><strong>In the tunnel the LiDAR does not fail loudly, it fails quietly.</strong> KISS-ICP took the car for standing still for 170 s while it drove at 10–13 m/s, and the NIS did not catch it. The scan geometry does: the share of ICP information along the road falls from 0.21 in the open to 0.04 in the tunnel, and below 0.07 a scan now counts as poor, like fog.</li>
+          <li><strong>The way back needed a reset.</strong> With GPS back after the tunnel, a Kalman update of more than a kilometre pushed the gyro bias out of its spec, and the filter ended 1.5 km off. The covariance was right; the update was not, because the linearization holds for small errors only. With the reset from GPS the filter ends up about as good as the receiver.</li>
+          <li><strong>13 % of the real scans were lost on the way.</strong> At 886 kB a scan did not fit into the 512 kB shared-memory segment Fast DDS uses between processes, and on a best-effort link one lost piece loses the scan. A 16 MB segment fixed it.</li>
+        </ul>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">07</p><h2>Limitations &amp; takeaway</h2></header>
+      <div class="cs-body prose">
+        <p>Most of the results come from simulation, and in 2D and Gazebo the faults are injected by the same code that evaluates them. The real data is a single recording, and the tunnel threshold was found on the same drive it was tested on, so a second sequence has to confirm it. Wheel odometry, which would hold the speed in the tunnel, is still missing. And the LiDAR is all or nothing: in a tunnel only the motion along the road is undetermined, but the whole sensor is excluded, yaw rate included.</p>
+        <aside class="callout"><p class="callout__label">Designing for the failure case, and measuring it honestly.</p><p>The filter itself was the smaller part of BlindDrive. Most of the work went into the questions around it: when a sensor is wrong, when it may be trusted again, what the vehicle does in between, and how to measure all of that without fooling myself, with thresholds frozen before the test set, every result checked against ground truth, and the faults that went wrong written down next to the ones that worked.</p></aside>
+        <!-- TODO: Link auf das BlindDrive-Repo setzen, sobald es existiert (bis dahin GitHub-Profil) -->
+        <p class="link-row"><a class="btn" href="https://github.com/kamr1n9" target="_blank" rel="noopener">View on GitHub</a></p>
+      </div>
+    </section>
+  </article>
+
+  <nav class="wrap pager" aria-label="More projects">
+    <a href="../channel-precision-data-acquisition-system/"><span class="mono faint">← PREVIOUS</span><strong>8-Channel DAQ System</strong></a>
+    <a href="../redundant-flight-controller/"><span class="mono faint">NEXT →</span><strong>Redundant Flight Controller Hardware</strong></a>
+  </nav>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap mono">
+    <span>© 2026 Kamran Agayev. All rights reserved.</span>
+  </div>
+</footer>
+</body>
+</html>
