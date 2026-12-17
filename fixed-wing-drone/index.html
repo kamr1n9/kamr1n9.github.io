@@ -46,7 +46,7 @@
       <ul class="chips"><li>SpeedyBee F405 Wing FC</li><li>3D-Printed Structure</li><li>Carbon-Fiber Spars</li><li>FPV / GPS</li></ul>
     </div>
     <div class="page-head__media">
-      <figure class="figure figure--hero"><img src="../images/fixed-wing-drone/image-1-scaled.jpg" alt="Fixed-wing drone" width="1200" height="1600" style="object-position: 50% 55%" decoding="async"><figcaption>Fixed-wing drone — maiden flight.</figcaption></figure>
+      <figure class="figure figure--hero"><img src="../images/fixed-wing-drone/image-1-scaled.jpg" alt="The assembled MQ-9 fixed-wing drone, held up outdoors at dusk" width="1200" height="1600" style="object-position: 50% 55%" decoding="async"><figcaption>The assembled MQ-9.</figcaption></figure>
     </div>
   </div>
 
@@ -54,35 +54,44 @@
     <section class="cs-section">
       <header class="cs-head"><p class="cs-num mono">01</p><h2>Overview</h2></header>
       <div class="cs-body prose">
+        <aside class="callout"><p class="callout__label">MY CONTRIBUTION</p><ul><li>The electronics: wiring every system — flight controller, receiver, GPS, airspeed sensor, VTX, camera, ESC and servos.</li><li>Installing and configuring the SpeedyBee F405 Wing flight controller.</li><li>Running thrust and propulsion tests to confirm power performance.</li><li>Supporting the mechanical design through CAD integration, alongside a teammate who led that side.</li></ul></aside>
         <p>Built around modern long-endurance fixed-wing UAV architecture, the goal was a lightweight, modular, inexpensive platform — mixing additive manufacturing with classic model-aircraft construction and current UAV avionics.</p>
-        <p>My part of the build was the electronics: wiring every system, installing and configuring the flight controller, running thrust and propulsion tests to confirm power performance, and supporting the mechanical design through CAD integration alongside a teammate who led that side.</p>
-        <figure class="figure"><img src="../images/fixed-wing-drone/image-2.jpg" alt="Fixed-wing drone" width="450" height="347" loading="lazy" decoding="async"></figure>
+        <p>A private two-person project. All of the electronics worked in ground tests, but the MQ-9 has not flown; <a href="#what-went-wrong">section 05</a> explains why.</p>
+        <div class="fig-grid"><figure class="figure"><img src="../images/fixed-wing-drone/cad-top-view.jpg" alt="CAD render of the MQ-9 airframe seen from above: fuselage, wings on two carbon-fiber spars, tail and propeller" width="1600" height="1116" loading="lazy" decoding="async"><figcaption>CAD model of the airframe.</figcaption></figure><figure class="figure"><img src="../images/fixed-wing-drone/cad-landing-gear.jpg" alt="CAD render of the MQ-9 from the front left: fuselage, camera pod, carbon-fiber wing spar and the three-wheel landing gear" width="1600" height="1116" loading="lazy" decoding="async"><figcaption>CAD model of the fuselage and the landing gear.</figcaption></figure></div>
       </div>
     </section>
     <section class="cs-section">
-      <header class="cs-head"><p class="cs-num mono">02</p><h2>Structure &amp; mechanical design</h2></header>
+      <header class="cs-head"><p class="cs-num mono">02</p><h2>Electronics &amp; avionics</h2></header>
       <div class="cs-body prose">
+        <p>Flight capability runs through a <strong>SpeedyBee F405 Wing</strong> flight controller — purpose-built for fixed-wing platforms — interfacing the receiver, GPS, airspeed sensor, VTX, camera, ESC, and control servos.</p>
+        <figure class="figure"><video src="../images/fixed-wing-drone/IMG_goundtest.mp4" poster="../images/fixed-wing-drone/ground-test-poster.jpg" width="1080" height="1920" controls preload="metadata" playsinline aria-label="Ground test at dusk: the motor runs and the MQ-9 rolls down a paved road"></video><figcaption>Ground test: the motor runs up and the MQ-9 rolls down the road under its own power.</figcaption></figure>
+        <figure class="figure"><img src="../images/fixed-wing-drone/image-2-2.jpg" alt="Flight controller at the center of GPS, receiver, airspeed sensor, analog VTX/cam, ESC, and servo connections, powered from the LiPo through the ESC." width="804" height="557" loading="lazy" decoding="async"><figcaption>Flight controller at the center of GPS, receiver, airspeed sensor, analog VTX/cam, ESC, and servo connections, powered from the LiPo through the ESC.</figcaption></figure>
+        <ul><li>RC controller and receiver</li><li>Brushless motor with matching ESC</li><li>GPS module</li><li>Digital servos — standard and metal-gear variants</li><li>FPV video transmitter (VTX)</li><li>Two LiPo battery configurations, large and small</li><li>LiPo charger and adapter system</li></ul>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">03</p><h2>Structure &amp; mechanical design</h2></header>
+      <div class="cs-body prose">
+        <p>My teammate led the mechanical design; I supported it through CAD integration.</p>
         <p>The fuselage and most structural components were fully 3D-printed in <strong>SUNLU PLA+</strong>, chosen for dimensional accuracy on large parts, added toughness over standard PLA, and easy post-processing:</p>
         <ul><li>Modular, multi-part fuselage sections</li><li>Vertical and horizontal stabilizers</li><li>All control surfaces — ailerons, elevator, rudder</li><li>Servo mounts, motor mount, and internal brackets</li><li>Landing / stand structure</li></ul>
         <p>Carbon-fiber tubes serve as the main load-bearing elements — longitudinal reinforcements and wing spars — with M3 threaded inserts at critical joints so the airframe can be assembled, repaired, and modified rather than treated as disposable.</p>
-        <div class="fig-grid fig-grid--stack"><figure class="figure"><img src="../images/fixed-wing-drone/imgi_7_la.png" alt="3D-printed fuselage section." width="933" height="374" loading="lazy" decoding="async"><figcaption>3D-printed fuselage section.</figcaption></figure><figure class="figure"><img src="../images/fixed-wing-drone/imgi_8_Screenshot-2026-08-28-123736.jpg" alt="Fuselage sections, exploded view." width="1054" height="390" loading="lazy" decoding="async"><figcaption>Fuselage sections, exploded view.</figcaption></figure></div>
+        <div class="fig-grid fig-grid--stack"><figure class="figure"><img src="../images/fixed-wing-drone/imgi_7_la.png" alt="Fuselage sections, exploded view." width="933" height="374" loading="lazy" decoding="async"><figcaption>Fuselage sections, exploded view.</figcaption></figure><figure class="figure"><img src="../images/fixed-wing-drone/imgi_8_Screenshot-2026-08-28-123736.jpg" alt="3D-printed fuselage section." width="1054" height="390" loading="lazy" decoding="async"><figcaption>3D-printed fuselage section.</figcaption></figure></div>
       </div>
     </section>
     <section class="cs-section">
-      <header class="cs-head"><p class="cs-num mono">03</p><h2>Wing construction</h2></header>
+      <header class="cs-head"><p class="cs-num mono">04</p><h2>Wing construction</h2></header>
       <div class="cs-body prose">
         <p>The wings themselves are cut from lightweight foam board rather than printed — lower mass, smoother aerodynamic surfaces, and better bending durability for the structural weight than a printed wing could offer.</p>
         <p>3D-printed airfoil profile ribs sit at the critical load and interface points, giving the carbon-fiber spars accurate positioning and a rigid interface into the fuselage via bespoke printed adapters — a hybrid structure combining the efficiency and low mass of foam wings with the precision and repeatability of printed parts.</p>
-        <figure class="figure"><video src="../images/fixed-wing-drone/IMG_wing.mp4" controls preload="metadata" playsinline aria-label="Video"></video><figcaption>Wing spar / rib assembly.</figcaption></figure>
+        <figure class="figure"><video src="../images/fixed-wing-drone/IMG_wing.mp4" poster="../images/fixed-wing-drone/wing-assembly-poster.jpg" width="1080" height="1920" controls preload="metadata" playsinline aria-label="Wing spar and rib assembly on the workbench"></video><figcaption>Wing spar / rib assembly.</figcaption></figure>
       </div>
     </section>
-    <section class="cs-section">
-      <header class="cs-head"><p class="cs-num mono">04</p><h2>Electronics &amp; avionics</h2></header>
+    <section class="cs-section" id="what-went-wrong">
+      <header class="cs-head"><p class="cs-num mono">05</p><h2>What went wrong</h2></header>
       <div class="cs-body prose">
-        <p>Flight capability runs through a <strong>SpeedyBee F405 Wing</strong> flight controller — purpose-built for fixed-wing platforms — interfacing the receiver, GPS, airspeed sensor, VTX, camera, ESC, and control servos.</p>
-        <figure class="figure"><video src="../images/fixed-wing-drone/IMG_goundtest.mp4" controls preload="metadata" playsinline aria-label="Video"></video><figcaption>Ground test</figcaption></figure>
-        <figure class="figure"><img src="../images/fixed-wing-drone/image-2-2.jpg" alt="Flight controller at the center of GPS, receiver, airspeed sensor, analog VTX/cam, ESC, and servo connections, powered from the LiPo through the ESC." width="804" height="557" loading="lazy" decoding="async"><figcaption>Flight controller at the center of GPS, receiver, airspeed sensor, analog VTX/cam, ESC, and servo connections, powered from the LiPo through the ESC.</figcaption></figure>
-        <ul><li>RC controller and receiver</li><li>Brushless motor with matching ESC</li><li>GPS module</li><li>Digital servos — standard and metal-gear variants</li><li>FPV video transmitter (VTX)</li><li>Two LiPo battery configurations, large and small</li><li>LiPo charger and adapter system</li></ul>
+        <p>All of the electronics worked in ground tests. The MQ-9 still has not flown: the weak point was the landing gear, where the 3D-printed wheels did not roll properly. The finished aircraft weighs 1.2 kg, and weight was the main problem of the build.</p>
+        <aside class="callout"><p class="callout__label">WHAT I LEARNED</p><p>Working electronics are only half of an aircraft. Weight has to be planned from the start, and small parts like the wheels can decide whether the aircraft gets off the ground at all, so they need to be tested early. Next time I would track the weight of every part during the design and use ready-made wheels.</p></aside>
       </div>
     </section>
   </article>
