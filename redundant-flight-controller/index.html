@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Redundant Flight Controller – Kamran Agayev</title>
-  <meta name="description" content="A scalable, redundancy-oriented flight-controller PCB for UAV applications — isolated power domains, EMI-aware routing across a 4-layer stack, and a…">
+  <meta name="description" content="An STM32H743 flight-controller PCB for UAVs with two IMUs, two barometers and four isolated 3.3 V rails on a 4-layer board.">
   <link rel="canonical" href="https://kamranaghayev.co/redundant-flight-controller/">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://kamranaghayev.co/redundant-flight-controller/">
   <meta property="og:title" content="Redundant Flight Controller – Kamran Agayev">
-  <meta property="og:description" content="A scalable, redundancy-oriented flight-controller PCB for UAV applications — isolated power domains, EMI-aware routing across a 4-layer stack, and a…">
+  <meta property="og:description" content="An STM32H743 flight-controller PCB for UAVs with two IMUs, two barometers and four isolated 3.3 V rails on a 4-layer board.">
   <meta property="og:image" content="https://kamranaghayev.co/images/projects/redundant-flight-controller.jpg">
   <meta property="og:image:width" content="960">
   <meta property="og:image:height" content="600">
@@ -42,11 +42,11 @@
       <a class="back mono" href="../#projects">← All projects</a>
       <p class="mono accent">FLIGHT CONTROL · EMBEDDED</p>
       <h1>Redundant Flight Controller</h1>
-      <p class="lead">A scalable, redundancy-oriented flight-controller PCB for UAV applications — isolated power domains, EMI-aware routing across a 4-layer stack, and a board-support layer built to carry PX4 or ArduPilot rather than a from-scratch flight stack.</p>
-      <ul class="chips"><li>STM32</li><li>4-Layer PCB</li><li>MIC5219 LDOs</li><li>CAN / I²C / PWM</li><li>PX4 / ArduPilot BSP</li></ul>
+      <p class="lead">An STM32H743 flight-controller PCB for UAVs with two IMUs, two barometers and four isolated 3.3 V rails — EMI-aware routing across a 4-layer stack, and a board-support layer built to carry PX4 or ArduPilot rather than a from-scratch flight stack.</p>
+      <ul class="chips"><li>STM32H743</li><li>2 IMUs · 2 barometers</li><li>ICM-42688-P</li><li>4-Layer PCB</li><li>MIC5219 LDOs</li><li>CAN / I²C / PWM</li><li>PX4 / ArduPilot BSP</li></ul>
     </div>
     <div class="page-head__media">
-      <figure class="figure figure--hero"><img src="../images/redundant-flight-controller/IMG_8273.jpg" alt="Assembled flight-controller board" width="1319" height="963" decoding="async"><figcaption>Assembled flight-controller render.</figcaption></figure>
+      <figure class="figure figure--hero"><img src="../images/redundant-flight-controller/IMG_8273.jpg" alt="The assembled flight-controller board, powered up, with cables connected" width="1319" height="963" decoding="async"><figcaption>The assembled flight controller, powered up.</figcaption></figure>
     </div>
   </div>
 
@@ -54,17 +54,18 @@
     <section class="cs-section">
       <header class="cs-head"><p class="cs-num mono">01</p><h2>Overview</h2></header>
       <div class="cs-body prose">
+        <aside class="callout"><p class="callout__label">WHAT IS REDUNDANT</p><ul><li><strong>Two IMUs</strong>, including an ICM-42688-P.</li><li><strong>Two barometers.</strong></li><li><strong>Four isolated 3.3 V rails</strong> for the MCU, the navigation sensors, the GPS and the barometer, so a fault on one rail does not take the whole board down.</li></ul></aside>
         <p>A more ambitious successor to an earlier, smaller flight-controller prototype — built to explore power integrity, fault tolerance, and system robustness at the hardware level.</p>
-        <p>The board exposes PWM outputs, telemetry, CAN, I²C, ADC, and auxiliary I/O to support a range of drone platforms, all routed on a 4-layer stack where power distribution had to be planned carefully to fit fully featured hardware into a small form factor. The result is a multi-sensor UAV platform board that trades off complexity, cost, and manufacturability deliberately rather than by accident.</p>
-        <div class="fig-grid"><figure class="figure"><img src="../images/redundant-flight-controller/IMG_8276.jpg" alt="Flight controller project overview" width="1216" height="1600" loading="lazy" decoding="async"><figcaption>Flight controller project overview.</figcaption></figure><figure class="figure"><img src="../images/redundant-flight-controller/IMG_8275.jpg" alt="Flight controller project overview" width="1262" height="1600" loading="lazy" decoding="async"><figcaption>Flight controller project overview.</figcaption></figure></div>
+        <p>The board exposes PWM outputs, telemetry, CAN, I²C, ADC, and auxiliary I/O to support a range of drone platforms, all routed on a 4-layer stack where power distribution had to be planned carefully to fit fully featured hardware into a small form factor. The result is a multi-sensor UAV platform board that balances complexity, cost, and manufacturability.</p>
+        <div class="fig-grid"><figure class="figure"><img src="../images/redundant-flight-controller/IMG_8276.jpg" alt="The flight-controller board on a desk, connected to an ST-LINK programmer" width="1216" height="1600" loading="lazy" decoding="async"><figcaption>Programming the board over SWD with an ST-LINK.</figcaption></figure><figure class="figure"><img src="../images/redundant-flight-controller/IMG_8275.jpg" alt="The flight-controller board in a grey 3D-printed case, fitted in a white 3D-printed fuselage" width="1262" height="1600" loading="lazy" decoding="async"><figcaption>The board in its 3D-printed case, fitted in the fuselage.</figcaption></figure></div>
       </div>
     </section>
     <section class="cs-section">
       <header class="cs-head"><p class="cs-num mono">02</p><h2>What I built</h2></header>
       <div class="cs-body prose">
-        <ul><li>4-layer flight-controller PCB with redundancy-oriented architecture</li><li>Four isolated 3.3 V rails — MCU, navigation sensors, GPS, barometer</li><li>Low-noise power design using MIC5219 LDOs</li><li>Power-integrity and load-transient verification in LTspice</li><li>EMI-aware routing for PWM, CAN, and high-speed interfaces</li></ul>
+        <ul><li>4-layer flight-controller PCB with redundancy-oriented architecture</li><li>STM32H743 MCU with two IMUs (including an ICM-42688-P) and two barometers</li><li>Four isolated 3.3 V rails — MCU, navigation sensors, GPS, barometer</li><li>Low-noise power design using MIC5219 LDOs</li><li>Power-integrity and load-transient verification in LTspice</li><li>EMI-aware routing for PWM, CAN, and high-speed interfaces</li></ul>
         <p>Splitting the 3.3 V supply into dedicated MCU, navigation-sensor, and peripheral rails reduces noise coupling between domains and lets the system degrade gracefully if one rail runs into trouble instead of taking the whole board down with it.</p>
-        <figure class="figure"><img src="../images/redundant-flight-controller/IMG_8274.jpg" alt="Flight controller project" width="1319" height="1560" loading="lazy" decoding="async"><figcaption>Flight controller project.</figcaption></figure>
+        <figure class="figure"><img src="../images/redundant-flight-controller/IMG_8274.jpg" alt="Test setup: the flight controller installed in a 3D-printed fuselage, with an RC transmitter, a bench power supply and two laptops behind it" width="1319" height="1560" loading="lazy" decoding="async"><figcaption>Test setup with the board installed in the fuselage.</figcaption></figure>
       </div>
     </section>
     <section class="cs-section">
@@ -94,7 +95,14 @@
       <header class="cs-head"><p class="cs-num mono">06</p><h2>Firmware architecture</h2></header>
       <div class="cs-body prose">
         <p>Rather than reimplement flight-control algorithms from scratch, the firmware effort is a board support package (BSP) that ports the custom hardware onto an existing autopilot stack — PX4 or ArduPilot. That covers clock, boot, flash, and memory configuration; pin and peripheral mapping across SPI, I²C, UART, CAN, LEDs, buzzer, and the safety switch; and motor outputs via timer- and DMA-based PWM or DShot, plus sensor bring-up — getting IMU drivers running, setting sensor orientation, and checking sampling rates and filtering.</p>
-        <p>VIEW ON GITHUB</p>
+        <p class="link-row"><a class="btn" href="https://github.com/kamr1n9/Diagnostic_Flight_Controller" target="_blank" rel="noopener">View on GitHub</a></p>
+      </div>
+    </section>
+    <section class="cs-section">
+      <header class="cs-head"><p class="cs-num mono">07</p><h2>Next generation: V13</h2></header>
+      <div class="cs-body prose">
+        <p>V13, my second-generation flight controller, is in fabrication. It is built for larger UAVs and adds heated IMU and barometer pairs, two 5 V inputs with automatic changeover, and an eFuse on every servo output.</p>
+        <p class="link-row"><a class="btn" href="../research-interest/#v13">More about V13</a></p>
       </div>
     </section>
   </article>
