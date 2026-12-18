@@ -59,7 +59,7 @@
         <ol class="pipeline"><li><strong>Flight-Control Platform</strong><span>Hardware + sensing</span></li><li><strong>Data Collection</strong><span>Battery, motor and inertial data</span></li><li><strong>Signal Processing</strong><span>Features such as voltage sag, internal resistance and temperature rise</span></li><li><strong>Machine Learning</strong><span>SOH and RUL models, in progress</span></li><li><strong>Health Monitoring</strong><span>Anomaly detection + predictive maintenance</span></li></ol>
       </div>
     </section>
-    <section class="cs-section">
+    <section class="cs-section" id="ground-test">
       <header class="cs-head"><p class="cs-num mono">03</p><h2>Current work: flight controller &amp; battery data</h2></header>
       <div class="cs-body prose">
         <p>I designed and built a custom STM32-based flight controller as a flight-control and data-logging platform for UAV health-monitoring research. The board includes an ICM-42688-P IMU for motion and vibration measurements, and ground-based integration and attitude-response tests have been conducted with ArduPilot. It records the battery temperature, current and voltage, and the individual cell voltages when a BMS is connected. From these data it already gives a health output by comparing them with a healthy reference, as the video shows. I am using it to collect the battery data for the SOH and RUL models.</p>

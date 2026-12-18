@@ -95,6 +95,7 @@
       <header class="cs-head"><p class="cs-num mono">06</p><h2>Firmware architecture</h2></header>
       <div class="cs-body prose">
         <p>Rather than reimplement flight-control algorithms from scratch, the firmware effort is a board support package (BSP) that ports the custom hardware onto an existing autopilot stack — PX4 or ArduPilot. That covers clock, boot, flash, and memory configuration; pin and peripheral mapping across SPI, I²C, UART, CAN, LEDs, buzzer, and the safety switch; and motor outputs via timer- and DMA-based PWM or DShot, plus sensor bring-up — getting IMU drivers running, setting sensor orientation, and checking sampling rates and filtering.</p>
+        <p><strong>Status:</strong> the ArduPilot BSP is complete and working, and the board has been ground-tested with ArduPilot (<a href="../research-interest/#ground-test">shown on the research page</a>). The first flight test is planned for January 2027 in a Skywalker Titan fixed-wing.</p>
         <p class="link-row"><a class="btn" href="https://github.com/kamr1n9/Diagnostic_Flight_Controller" target="_blank" rel="noopener">View on GitHub</a></p>
       </div>
     </section>
