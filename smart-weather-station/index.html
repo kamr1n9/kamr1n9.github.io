@@ -20,6 +20,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../css/style.css?v=20261212b">
+  <link rel="stylesheet" href="../css/pspice.css?v=1">
+  <script src="../js/pspice.js?v=1" defer></script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -80,18 +82,60 @@
         <p>The firmware itself is split across the S3's two cores: a sensor task reads the BME280 and battery ADC on a schedule and writes into a shared telemetry structure guarded by a lightweight spinlock, while a separate network task runs Wi-Fi and a small HTTP API — so a stalled network call can never block sensor timing or power management. A user button is interrupt-driven rather than polled, and a compile-time debug layer can be switched on or off without touching the sensing or networking logic.</p>
       </div>
     </section>
-    <section class="cs-section">
-      <header class="cs-head"><p class="cs-num mono">05</p><h2>Electrical verification</h2></header>
+    <section class="cs-section" id="pspice" aria-labelledby="pspice-title">
+      <header class="cs-head"><p class="cs-num mono">05</p><h2 id="pspice-title">Power Supply Simulation in PSpice</h2></header>
       <div class="cs-body prose">
-        <p>Before fabrication, the power path was simulated in PSpice using TI's validated models. No SPICE model existed for the target LM3671 buck converter, so the TPS62237 stood in as a functional equivalent — matching the 2 MHz switching frequency, 600 mA current limit, and 3.3 V output of the real part.</p>
-        <div class="fig-grid"><figure class="figure"><img src="../images/smart-weather-station/SmartWeatherStation_PCB_Bottom.png" alt="PCB layout, bottom copper layer" width="586" height="500" loading="lazy" decoding="async"><figcaption>PCB layout — bottom copper layer (40 × 35 mm).</figcaption></figure><figure class="figure"><img src="../images/smart-weather-station/SmartWeatherStation_PCB_Top.png" alt="PCB layout, top copper layer" width="588" height="482" loading="lazy" decoding="async"><figcaption>PCB layout — top copper layer (40 × 35 mm).</figcaption></figure></div>
-        <p>Charger and protection ICs were left out of this particular simulation deliberately — the goal was validating power-path switching and regulation behavior, not charge-cycle dynamics.</p>
+        <p>I simulated the weather station’s <strong>3.3&nbsp;V rail</strong> in PSpice to check whether it could keep the ESP32-S3 within its operating range on battery power. After disconnecting USB, I stepped the load from <strong class="pspice-unit">50 mA to 300 mA</strong>.</p>
+        <figure class="pspice-figure">
+          <a class="pspice-image" href="../images/smart-weather-station/pspice-capture.webp" aria-label="Enlarge the power supply schematic">
+            <img src="../images/smart-weather-station/pspice-capture.webp" width="1920" height="931" loading="lazy" decoding="async" alt="OrCAD Capture screenshot of the Smart Weather Node. The battery and USB paths feed a TPS62237 model through two Schottky diodes. R20 represents the inductor’s winding resistance." draggable="false">
+          </a>
+          <figcaption><span>OrCAD Capture · R20 models the winding resistance of the 2.2&nbsp;µH inductor.</span></figcaption>
+        </figure>
+        <h3>Voltage dip under load</h3>
+        <p>With a 4.2&nbsp;V battery, the output dipped to 3.270&nbsp;V. At 3.7&nbsp;V, it fell to <strong>2.890&nbsp;V</strong> and spent <strong class="pspice-unit">38.5 µs</strong> below the module’s recommended 3.0&nbsp;V minimum. I repeated the 3.7&nbsp;V test, changing only the inductor’s winding resistance.</p>
+        <figure class="pspice-figure">
+          <a class="pspice-image" href="../images/smart-weather-station/pspice-probe.webp" aria-label="Enlarge the PSpice voltage comparison">
+            <img src="../images/smart-weather-station/pspice-probe.webp" width="1920" height="824" loading="lazy" decoding="async" alt="PSpice for TI screenshot of two simulated output voltages with a 3.7 V battery. Near 680 microseconds the lower green curve reaches 2.890 V with 1.20 ohms, while the upper red curve stays above 3.16 V with 0.23 ohms." draggable="false">
+          </a>
+          <figcaption>
+            <span class="pspice-legend">
+              <span>PSpice Probe · 3.7 V battery</span>
+              <span class="pspice-trace">1.20 Ω <span aria-hidden="true">→</span> <strong>2.890 V</strong></span>
+              <span class="pspice-trace pspice-trace--upper">0.23 Ω <span aria-hidden="true">→</span> <strong>3.163 V</strong></span>
+            </span>
+          </figcaption>
+        </figure>
+        <aside class="callout pspice-result">
+          <p class="callout__label">SIMULATED RESULT</p>
+          <h3>Lower winding resistance raised the minimum voltage by <span>273 mV</span></h3>
+          <p>For the next board revision, I’d test a lower-resistance 2.2&nbsp;µH inductor and verify the voltage dip on an oscilloscope.</p>
+        </aside>
+        <p class="pspice-note"><strong>Simulation only</strong> · I used a TPS62237 model in place of the board’s LM3671 and applied a synthetic load. The model excludes charging and protection circuits.</p>
       </div>
+      <template id="pspice-controls">
+        <div class="pspice-tools" hidden>
+          <div>
+            <button type="button" data-step="-1" aria-label="Zoom out">−</button>
+            <output aria-live="polite"></output>
+            <button type="button" data-step="1" aria-label="Zoom in">+</button>
+          </div>
+          <button class="pspice-close" type="button">Close</button>
+        </div>
+        <button class="pspice-toggle" type="button">
+          <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="10.3" cy="10.3" r="6.9"/><path d="m15.4 15.4 5.1 5.1M7.2 10.3h6.2"/>
+            <path class="pspice-plus" d="M10.3 7.2v6.2"/>
+          </svg>
+          <span>Zoom</span>
+        </button>
+      </template>
     </section>
     <section class="cs-section">
       <header class="cs-head"><p class="cs-num mono">06</p><h2>PCB design</h2></header>
       <div class="cs-body prose">
         <aside class="callout"><p>A compact 2-layer board (40 mm × 35 mm) built around the ESP32-S3-WROOM-1, with the 3.3 V buck regulator, protected Li-Po charge path, and BME280 sensing all on one layout. Power-domain isolation, ground-plane continuity, and low-noise routing near the RF section and sensor interfaces were priorities throughout. Schematic review, DRC, and 3D inspection confirmed electrical correctness, manufacturability, and mechanical fit before sending the board out.</p></aside>
+        <div class="fig-grid"><figure class="figure"><img src="../images/smart-weather-station/SmartWeatherStation_PCB_Bottom.png" alt="PCB layout, bottom copper layer" width="586" height="500" loading="lazy" decoding="async"><figcaption>PCB layout — bottom copper layer (40 × 35 mm).</figcaption></figure><figure class="figure"><img src="../images/smart-weather-station/SmartWeatherStation_PCB_Top.png" alt="PCB layout, top copper layer" width="588" height="482" loading="lazy" decoding="async"><figcaption>PCB layout — top copper layer (40 × 35 mm).</figcaption></figure></div>
         <!-- Link fehlt noch: echte Adresse statt # eintragen -->
         <p class="link-row"><a class="btn" href="#">View on GitHub</a></p>
       </div>
