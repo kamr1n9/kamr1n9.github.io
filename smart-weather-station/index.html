@@ -20,8 +20,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../css/style.css?v=20261212b">
-  <link rel="stylesheet" href="../css/pspice.css?v=1">
-  <script src="../js/pspice.js?v=1" defer></script>
+  <link rel="stylesheet" href="../css/pspice.css?v=2">
+  <script src="../js/pspice.js?v=2" defer></script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -75,27 +75,49 @@
         <aside class="callout"><p class="callout__label">RESULT</p><p>The architecture supports both tethered (USB-powered) and fully autonomous (battery-powered) operation with predictable behavior under Wi-Fi transmission bursts — suited to long-term, low-maintenance field deployment.</p></aside>
       </div>
     </section>
+    <section class="cs-section zoom-section" id="schematic" aria-labelledby="schematic-title">
+      <header class="cs-head"><p class="cs-num mono">04</p><h2 id="schematic-title">Schematic Design</h2></header>
+      <div class="cs-body prose">
+        <p>I designed the weather station’s power supply in EasyEDA to run from <strong>USB-C or a single Li-Po cell</strong>.</p>
+        <h3>Power path &amp; voltage regulation</h3>
+        <p>I used the <strong>LM3671</strong> for the <strong>3.3&nbsp;V rail</strong>. Its low quiescent current (typically 16&nbsp;µA) helps conserve battery power. Schottky diodes D1 and D2 select the power source automatically, but the voltage drop across D1 reduces headroom as the cell discharges.</p>
+        <figure class="zoom-figure">
+          <a class="zoom-image" href="../images/smart-weather-station/schematic-power.png" aria-label="Enlarge the power path and regulator schematic">
+            <img src="../images/smart-weather-station/schematic-power.png" width="2304" height="522" loading="lazy" decoding="async" alt="EasyEDA schematic. Battery power reaches VCC through D1 and USB power through D2. U6 feeds the 3.3 V rail through the 2.2 µH inductor L1." draggable="false">
+          </a>
+          <figcaption><span>The fixed-output regulator <strong>U6</strong> needs just one inductor (L1) and two capacitors (C7 and C8).</span></figcaption>
+        </figure>
+        <h3>Battery charging &amp; protection</h3>
+        <p>The <strong>TP4056</strong> charges the cell from USB-C and drives both status LEDs without firmware. I paired the <strong>DW01A</strong> with the <strong>FS8205A</strong> dual MOSFET to protect the cell against overcharge, overdischarge and excessive current.</p>
+        <figure class="zoom-figure schematic-charger">
+          <a class="zoom-image" href="../images/smart-weather-station/schematic-charging.png" aria-label="Enlarge the battery charging and protection schematic">
+            <img src="../images/smart-weather-station/schematic-charging.png" width="2316" height="1878" loading="lazy" decoding="async" alt="EasyEDA schematic. The TP4056 charger U2 is at the upper left. The DW01A protection IC U3 and dual MOSFET Q1 are at the upper right. The battery connector, switch, LEDs and charge programming resistor appear below." draggable="false">
+          </a>
+          <figcaption><span><strong>R7 (1.2&nbsp;kΩ)</strong> sets the charge current. LED1 indicates charging and LED2 signals completion.</span></figcaption>
+        </figure>
+      </div>
+    </section>
     <section class="cs-section">
-      <header class="cs-head"><p class="cs-num mono">04</p><h2>Firmware &amp; USB interface</h2></header>
+      <header class="cs-head"><p class="cs-num mono">05</p><h2>Firmware &amp; USB interface</h2></header>
       <div class="cs-body prose">
         <p>Flashing and debugging run over the ESP32-S3's native USB interface — no external USB-to-UART bridge — which cuts component count and board space while giving a driver-free, stable programming connection with ESD protection on both data and power lines for repeated field plug-in cycles.</p>
         <p>The firmware itself is split across the S3's two cores: a sensor task reads the BME280 and battery ADC on a schedule and writes into a shared telemetry structure guarded by a lightweight spinlock, while a separate network task runs Wi-Fi and a small HTTP API — so a stalled network call can never block sensor timing or power management. A user button is interrupt-driven rather than polled, and a compile-time debug layer can be switched on or off without touching the sensing or networking logic.</p>
       </div>
     </section>
-    <section class="cs-section" id="pspice" aria-labelledby="pspice-title">
-      <header class="cs-head"><p class="cs-num mono">05</p><h2 id="pspice-title">Power Supply Simulation in PSpice</h2></header>
+    <section class="cs-section zoom-section" id="pspice" aria-labelledby="pspice-title">
+      <header class="cs-head"><p class="cs-num mono">06</p><h2 id="pspice-title">Power Supply Simulation in PSpice</h2></header>
       <div class="cs-body prose">
         <p>I simulated the weather station’s <strong>3.3&nbsp;V rail</strong> in PSpice to check whether it could keep the ESP32-S3 within its operating range on battery power. After disconnecting USB, I stepped the load from <strong class="pspice-unit">50 mA to 300 mA</strong>.</p>
-        <figure class="pspice-figure">
-          <a class="pspice-image" href="../images/smart-weather-station/pspice-capture.webp" aria-label="Enlarge the power supply schematic">
+        <figure class="zoom-figure">
+          <a class="zoom-image" href="../images/smart-weather-station/pspice-capture.webp" aria-label="Enlarge the power supply schematic">
             <img src="../images/smart-weather-station/pspice-capture.webp" width="1920" height="931" loading="lazy" decoding="async" alt="OrCAD Capture screenshot of the Smart Weather Node. The battery and USB paths feed a TPS62237 model through two Schottky diodes. R20 represents the inductor’s winding resistance." draggable="false">
           </a>
           <figcaption><span>OrCAD Capture · R20 models the winding resistance of the 2.2&nbsp;µH inductor.</span></figcaption>
         </figure>
         <h3>Voltage dip under load</h3>
         <p>With a 4.2&nbsp;V battery, the output dipped to 3.270&nbsp;V. At 3.7&nbsp;V, it fell to <strong>2.890&nbsp;V</strong> and spent <strong class="pspice-unit">38.5 µs</strong> below the module’s recommended 3.0&nbsp;V minimum. I repeated the 3.7&nbsp;V test, changing only the inductor’s winding resistance.</p>
-        <figure class="pspice-figure">
-          <a class="pspice-image" href="../images/smart-weather-station/pspice-probe.webp" aria-label="Enlarge the PSpice voltage comparison">
+        <figure class="zoom-figure">
+          <a class="zoom-image" href="../images/smart-weather-station/pspice-probe.webp" aria-label="Enlarge the PSpice voltage comparison">
             <img src="../images/smart-weather-station/pspice-probe.webp" width="1920" height="824" loading="lazy" decoding="async" alt="PSpice for TI screenshot of two simulated output voltages with a 3.7 V battery. Near 680 microseconds the lower green curve reaches 2.890 V with 1.20 ohms, while the upper red curve stays above 3.16 V with 0.23 ohms." draggable="false">
           </a>
           <figcaption>
@@ -113,26 +135,9 @@
         </aside>
         <p class="pspice-note"><strong>Simulation only</strong> · I used a TPS62237 model in place of the board’s LM3671 and applied a synthetic load. The model excludes charging and protection circuits.</p>
       </div>
-      <template id="pspice-controls">
-        <div class="pspice-tools" hidden>
-          <div>
-            <button type="button" data-step="-1" aria-label="Zoom out">−</button>
-            <output aria-live="polite"></output>
-            <button type="button" data-step="1" aria-label="Zoom in">+</button>
-          </div>
-          <button class="pspice-close" type="button">Close</button>
-        </div>
-        <button class="pspice-toggle" type="button">
-          <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true">
-            <circle cx="10.3" cy="10.3" r="6.9"/><path d="m15.4 15.4 5.1 5.1M7.2 10.3h6.2"/>
-            <path class="pspice-plus" d="M10.3 7.2v6.2"/>
-          </svg>
-          <span>Zoom</span>
-        </button>
-      </template>
     </section>
     <section class="cs-section">
-      <header class="cs-head"><p class="cs-num mono">06</p><h2>PCB design</h2></header>
+      <header class="cs-head"><p class="cs-num mono">07</p><h2>PCB design</h2></header>
       <div class="cs-body prose">
         <aside class="callout"><p>A compact 2-layer board (40 mm × 35 mm) built around the ESP32-S3-WROOM-1, with the 3.3 V buck regulator, protected Li-Po charge path, and BME280 sensing all on one layout. Power-domain isolation, ground-plane continuity, and low-noise routing near the RF section and sensor interfaces were priorities throughout. Schematic review, DRC, and 3D inspection confirmed electrical correctness, manufacturability, and mechanical fit before sending the board out.</p></aside>
         <div class="fig-grid"><figure class="figure"><img src="../images/smart-weather-station/SmartWeatherStation_PCB_Bottom.png" alt="PCB layout, bottom copper layer" width="586" height="500" loading="lazy" decoding="async"><figcaption>PCB layout — bottom copper layer (40 × 35 mm).</figcaption></figure><figure class="figure"><img src="../images/smart-weather-station/SmartWeatherStation_PCB_Top.png" alt="PCB layout, top copper layer" width="588" height="482" loading="lazy" decoding="async"><figcaption>PCB layout — top copper layer (40 × 35 mm).</figcaption></figure></div>
@@ -141,6 +146,24 @@
       </div>
     </section>
   </article>
+
+  <template id="zoom-controls">
+    <div class="zoom-tools" hidden>
+      <div>
+        <button type="button" data-step="-1" aria-label="Zoom out">−</button>
+        <output aria-live="polite"></output>
+        <button type="button" data-step="1" aria-label="Zoom in">+</button>
+      </div>
+      <button class="zoom-close" type="button">Close</button>
+    </div>
+    <button class="zoom-toggle" type="button">
+      <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="10.3" cy="10.3" r="6.9"/><path d="m15.4 15.4 5.1 5.1M7.2 10.3h6.2"/>
+        <path class="zoom-plus" d="M10.3 7.2v6.2"/>
+      </svg>
+      <span>Zoom</span>
+    </button>
+  </template>
 
   <nav class="wrap pager" aria-label="More projects">
     <a href="../lateral-rapid-diagnostic-machine/"><span class="mono faint">← PREVIOUS</span><strong>Senior Capstone</strong></a>
