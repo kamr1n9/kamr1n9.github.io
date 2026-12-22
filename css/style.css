@@ -389,6 +389,23 @@ p { margin: 0; }
   border: 1px solid var(--line); border-radius: var(--radius); background: #fff;
 }
 .figure video { background: #000; }
+
+/* Smart Weather Station: unterschiedliche Ausschnitte für die Karte und das Titelbild. */
+.weather-photo {
+  display: block; overflow: hidden;
+  border: 1px solid var(--line); border-radius: var(--radius);
+}
+.weather-photo img {
+  border: 0; border-radius: 0;
+  transform: scale(1.18);
+  filter: brightness(1.09) contrast(.96);
+  object-position: 50% 31%;
+}
+.card__media.weather-photo img {
+  object-position: center bottom;
+  transform-origin: 50% 82%;
+}
+
 .fig-grid .figure img { max-height: 520px; }
 .figure--small img { max-height: 500px; }
 .figure figcaption { margin-top: 8px; font-size: 14px; line-height: 1.5; color: var(--faint); }
