@@ -1,0 +1,115 @@
+/* Embedded firmware on the Smart Weather Station project page. */
+#firmware .cs-num { line-height: 1.4; }
+.fw-content { container: firmware / inline-size; }
+.fw-content p { text-wrap: pretty; }
+.fw-specs {
+  display: flex; flex-wrap: wrap; align-items: center; row-gap: 5px;
+  color: var(--muted); font: 500 clamp(12px, 1.25vw, 14px)/1.5 var(--mono);
+}
+.fw-specs span { white-space: nowrap; }
+.fw-specs span:not(:last-child)::after { content: "·"; margin: 0 clamp(7px, 1vw, 13px); color: var(--accent); }
+.fw-specs + p { margin-top: 11px; }
+
+/* Follow the data from the sensor task through shared memory to the HTTP server. */
+#firmware .fw-diagram { margin: clamp(21px, 3.8cqw, 30px) 0 0; }
+.fw-flow { display: grid; grid-template-columns: 1fr 12% 1fr 12% 1fr; }
+.fw-unit {
+  display: grid; align-content: center; text-align: center; gap: 3px; min-width: 0;
+  padding: clamp(13px, 2.35cqw, 20px) 6px; border-radius: 7px;
+  border: 1px solid color-mix(in srgb, var(--line) 84%, var(--muted)); background: var(--bg);
+}
+.fw-unit[data-unit="memory"] { background: var(--soft); }
+.fw-tag { font: 500 clamp(11px, 1.9cqw, 13px)/1.45 var(--mono); color: var(--accent); }
+.fw-unit b { font: 600 clamp(14px, 2.6cqw, 18px)/1.4 var(--sans); letter-spacing: -.015em; color: var(--ink); }
+.fw-sub { font-size: clamp(12px, 2.15cqw, 14px); line-height: 20px; color: var(--muted); }
+.fw-route {
+  display: flex; position: relative; align-items: center; justify-content: center; min-width: 0;
+  color: var(--muted); font: 400 clamp(11px, 1.85cqw, 13px)/1.2 var(--sans);
+}
+.fw-route > svg {
+  width: calc(100% - 16px); height: 16px; fill: none; stroke: currentColor;
+  stroke-linejoin: round; stroke-linecap: round; stroke-width: 1.45; overflow: visible;
+}
+.fw-route span { position: absolute; bottom: calc(50% + 7px); }
+.fw-unit.is-lit {
+  border-color: var(--accent); background: color-mix(in srgb, var(--accent) 5%, var(--bg));
+}
+.fw-unit.is-lit b { color: var(--accent); }
+.fw-unit.is-lit .fw-sub { font: 500 clamp(11px, 2.1cqw, 13px)/20px var(--mono); }
+
+/* The three headings also select the matching parts of the diagram. */
+.fw-content .fw-demo {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 42%); align-items: start;
+  gap: clamp(22px, 5cqw, 46px); margin-top: clamp(24px, 4.3cqw, 35px);
+}
+.fw-content .fw-list {
+  list-style: none; display: grid; gap: clamp(16px, 3.3cqw, 27px);
+  margin: 0; padding: 0; align-self: center;
+}
+.fw-content .fw-list li { margin: 0; padding: 0; }
+.fw-list h3 { font: 600 clamp(16px, 2.85cqw, 18px)/1.4 var(--sans); }
+#firmware .fw-key { display: flex; text-align: left; gap: 11px; align-items: center; letter-spacing: -.015em; }
+.fw-key span {
+  display: grid; place-items: center; border-radius: 50%; background: var(--accent); color: var(--bg);
+  font: 600 14px/1 var(--sans); width: 25px; height: 25px; flex: none;
+}
+#firmware .fw-key[aria-pressed="true"] { color: var(--accent); }
+.fw-key[aria-pressed="true"] span { box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 15%, transparent); }
+.fw-list p { font-size: clamp(14px, 2.48cqw, 16px); line-height: 1.57; margin: 5px 0 0 36px; }
+.fw-list code { font: 500 .94em var(--mono); color: var(--ink); padding: 0; background: transparent; }
+
+/* Show the weather readings (rows 144–1510) of the original 1080 × 2340 frame. */
+.fw-screen { width: 100%; max-width: 294px; justify-self: end; min-width: 0; margin: 0; }
+.fw-open {
+  display: block; position: relative; overflow: hidden; line-height: 0;
+  aspect-ratio: 1080 / 1367; width: 100%; border-radius: var(--radius); cursor: zoom-in;
+}
+.fw-open img {
+  position: absolute; width: 100%; top: 0; left: 0; transform: translateY(-6.153846%); user-select: none;
+}
+#firmware .fw-caption {
+  align-items: center; gap: 6px; font-size: clamp(12px, 2.05cqw, 14px);
+  line-height: 1.45; flex-wrap: wrap; margin-top: 7px;
+}
+#firmware .fw-toggle:not([hidden]) {
+  display: inline-flex; align-items: center; gap: 5px; min-height: 26px;
+  color: var(--muted); font-weight: 500; border-radius: 4px;
+}
+.fw-toggle svg {
+  width: 16px; height: 16px; stroke: currentColor; stroke-width: 1.7;
+  stroke-linecap: round; stroke-linejoin: round; fill: none;
+}
+.fw-demo.expanded { grid-template-columns: minmax(0, 1fr); }
+.fw-demo.expanded .fw-screen { display: flex; flex-direction: column-reverse; max-width: 420px; justify-self: center; }
+.fw-demo.expanded .fw-open { aspect-ratio: 1080 / 2340; cursor: zoom-out; }
+.fw-demo.expanded .fw-open img { transform: none; }
+#firmware .expanded .fw-caption { margin: 0 0 8px; }
+.fw-demo.expanded .fw-plus { display: none; }
+
+@media (hover: hover) {
+  #firmware .fw-key:hover, #firmware .fw-toggle:hover { color: var(--accent); }
+}
+@media (pointer: coarse) {
+  #firmware .fw-key, #firmware .fw-toggle:not([hidden]) { min-height: 44px; margin-block: -6px; }
+}
+@container firmware (max-width: 570px) {
+  .fw-content .fw-demo { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .fw-screen { justify-self: center; max-width: 310px; }
+  .fw-list p { font-size: 15px; }
+  #firmware .fw-key { font-size: 16px; }
+  .fw-unit b { font-size: 14px; }
+}
+@container firmware (max-width: 499px) {
+  .fw-flow { grid-template-columns: minmax(0, 1fr); }
+  .fw-unit { grid-template-columns: 34% 1fr; align-items: center; gap: 1px 0; text-align: left; padding: 10px 0; }
+  .fw-tag {
+    grid-row: 1 / 3; align-self: stretch; display: grid; place-items: center;
+    border-right: 1px solid var(--line); font-size: 12px;
+  }
+  .fw-unit b, .fw-sub { padding-left: clamp(14px, 6cqw, 26px); }
+  .fw-unit b { font-size: 15px; }
+  .fw-sub { font-size: 13px; }
+  .fw-route { height: 36px; }
+  .fw-route > svg { width: 23px; transform: rotate(90deg); }
+  .fw-route span { bottom: auto; left: calc(50% + 11px); font-size: 12px; }
+}

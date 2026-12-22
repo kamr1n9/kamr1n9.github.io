@@ -21,7 +21,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../css/style.css?v=20261212b">
   <link rel="stylesheet" href="../css/pspice.css?v=3">
+  <link rel="stylesheet" href="../css/firmware.css?v=1">
   <script src="../js/pspice.js?v=3" defer></script>
+  <script src="../js/firmware.js?v=1" defer></script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -97,11 +99,69 @@
         </figure>
       </div>
     </section>
-    <section class="cs-section">
-      <header class="cs-head"><p class="cs-num mono">05</p><h2>Firmware &amp; USB interface</h2></header>
-      <div class="cs-body prose">
-        <p>Flashing and debugging run over the ESP32-S3's native USB interface — no external USB-to-UART bridge — which cuts component count and board space while giving a driver-free, stable programming connection with ESD protection on both data and power lines for repeated field plug-in cycles.</p>
-        <p>The firmware itself is split across the S3's two cores: a sensor task reads the BME280 and battery ADC on a schedule and writes into a shared telemetry structure guarded by a lightweight spinlock, while a separate network task runs Wi-Fi and a small HTTP API — so a stalled network call can never block sensor timing or power management. A user button is interrupt-driven rather than polled, and a compile-time debug layer can be switched on or off without touching the sensing or networking logic.</p>
+    <section class="cs-section zoom-section" id="firmware" aria-labelledby="firmware-title">
+      <header class="cs-head">
+        <p class="cs-num mono">05</p>
+        <h2 id="firmware-title">Embedded Firmware</h2>
+      </header>
+      <div class="cs-body prose fw-content">
+        <p class="fw-specs"><span>C++</span><span>FreeRTOS</span><span>ESP32-S3</span><span>PlatformIO</span></p>
+        <p>I built a <strong>web dashboard</strong> on the ESP32-S3. A phone connected to the station’s Wi-Fi can display temperature, pressure and humidity <strong>without internet access</strong>.</p>
+        <figure class="fw-diagram" id="fw-architecture" aria-label="Dual-core firmware architecture">
+          <div class="fw-flow" aria-live="polite">
+            <div class="fw-unit" data-unit="sensor">
+              <span class="fw-tag">Core 0</span>
+              <b>Sensor task</b>
+              <span class="fw-sub">BME280 + ADC</span>
+            </div>
+            <div class="fw-route">
+              <svg aria-hidden="true"><line x1="0" x2="100%" y1="8" y2="8"/><svg x="100%" overflow="visible"><path d="M-6 3L0 8L-6 13"/></svg></svg>
+              <span>Write</span>
+            </div>
+            <div class="fw-unit" data-unit="memory">
+              <span class="fw-tag">Shared RAM</span>
+              <b>Telemetry</b>
+              <span class="fw-sub">Spinlock</span>
+            </div>
+            <div class="fw-route">
+              <svg aria-hidden="true"><line x1="0" x2="100%" y1="8" y2="8"/><svg x="100%" overflow="visible"><path d="M-6 3L0 8L-6 13"/></svg></svg>
+              <span>Read</span>
+            </div>
+            <div class="fw-unit" data-unit="network">
+              <span class="fw-tag">Core 1</span>
+              <b>Network task</b>
+              <span class="fw-sub">Wi-Fi + HTTP</span>
+            </div>
+          </div>
+        </figure>
+        <div class="fw-demo">
+          <ol class="fw-list">
+            <li>
+              <h3><button type="button" class="fw-key" data-key="cores" aria-controls="fw-architecture" aria-pressed="false"><span>1</span>Dual-Core Processing</button></h3>
+              <p>Core 0 reads the BME280 and battery voltage while Core 1 handles HTTP requests.</p>
+            </li>
+            <li>
+              <h3><button type="button" class="fw-key" data-key="lock" aria-controls="fw-architecture" aria-pressed="false"><span>2</span>Thread-Safe Data Sharing</button></h3>
+              <p>I used a spinlock to keep readings consistent. The server releases it before formatting the JSON response.</p>
+            </li>
+            <li>
+              <h3><button type="button" class="fw-key" data-key="web" aria-controls="fw-architecture" aria-pressed="false"><span>3</span>Real-Time Monitoring</button></h3>
+              <p>The dashboard requests the latest readings from <code>/api</code> every <strong>two seconds</strong>.</p>
+            </li>
+          </ol>
+          <figure class="fw-screen" id="fw-dashboard">
+            <a class="fw-open" href="../images/smart-weather-station/firmware-dashboard.png" aria-label="Show full mobile screenshot">
+              <img loading="lazy" decoding="async" width="1080" height="2340" draggable="false" alt="Smart Weather Node Dashboard at 17:21:35 showing 30.3 °C, 1001.9 hPa and 62% relative humidity." src="../images/smart-weather-station/firmware-dashboard.png">
+            </a>
+            <figcaption class="fw-caption">
+              <span aria-live="polite">Mobile dashboard</span>
+              <button type="button" class="fw-toggle" aria-controls="fw-dashboard" aria-expanded="false" hidden>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.1"/><path d="M16 16L21 21M7.4 10.5h6.2"/><path class="fw-plus" d="M10.5 7.4v6.2"/></svg>
+                <span>Full view</span>
+              </button>
+            </figcaption>
+          </figure>
+        </div>
       </div>
     </section>
     <section class="cs-section zoom-section" id="pspice" aria-labelledby="pspice-title">
