@@ -66,12 +66,12 @@
         <ul><li>Custom 2-layer PCB with ESP32-S3-WROOM-1</li><li>Li-Po charging + protection — TP4056, DW01, FS8205A</li><li>3.3 V synchronous buck supply</li><li>USB-C CDC flashing, no USB-UART bridge IC</li><li>Bosch BME280 environmental sensing over I²C</li><li>Full power-path and transient simulation before fabrication</li></ul>
       </div>
     </section>
-    <section class="cs-section">
+    <section class="cs-section" id="system-design">
       <header class="cs-head"><p class="cs-num mono">03</p><h2>System design</h2></header>
       <div class="cs-body prose">
         <p>The BME280 runs in forced mode, powering on only when a measurement is due, to keep average draw low. An ADC input tracks battery voltage so the firmware can make informed decisions about sleep cycles and transmission intervals.</p>
         <p>A diode-OR power path selects between USB-C 5 V and the single-cell Li-Po automatically and blocks reverse current between the two sources. The battery side runs through a TP4056 charger with DW01 + FS8205A protection against over-charge, over-discharge, and over-current, and a single 3.3 V buck rail feeds the rest of the board from whichever source is active.</p>
-        <figure class="figure"><img src="../images/smart-weather-station/SmartWeatherStation_SystemDesign.png" alt="System design block diagram: power and signal path" width="723" height="642" loading="lazy" decoding="async"><figcaption>System design block diagram.</figcaption></figure>
+        <figure class="figure"><img src="../images/smart-weather-station/system-design-buck.png" alt="System design block diagram showing the 3.3 V Buck Converter powering the ESP32-S3 and BME280." width="723" height="642" loading="lazy" decoding="async"><figcaption>System design block diagram.</figcaption></figure>
         <aside class="callout"><p class="callout__label">RESULT</p><p>The architecture supports both tethered (USB-powered) and fully autonomous (battery-powered) operation with predictable behavior under Wi-Fi transmission bursts — suited to long-term, low-maintenance field deployment.</p></aside>
       </div>
     </section>
