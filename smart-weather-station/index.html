@@ -20,8 +20,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../css/style.css?v=20261212b">
-  <link rel="stylesheet" href="../css/pspice.css?v=2">
-  <script src="../js/pspice.js?v=2" defer></script>
+  <link rel="stylesheet" href="../css/pspice.css?v=3">
+  <script src="../js/pspice.js?v=3" defer></script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -136,13 +136,83 @@
         <p class="pspice-note"><strong>Simulation only</strong> · I used a TPS62237 model in place of the board’s LM3671 and applied a synthetic load. The model excludes charging and protection circuits.</p>
       </div>
     </section>
-    <section class="cs-section">
-      <header class="cs-head"><p class="cs-num mono">07</p><h2>PCB design</h2></header>
+    <section class="cs-section zoom-section" id="pcb" aria-labelledby="pcb-title">
+      <header class="cs-head">
+        <p class="cs-num mono">07</p>
+        <h2 id="pcb-title">PCB Design</h2>
+      </header>
       <div class="cs-body prose">
-        <aside class="callout"><p>A compact 2-layer board (40 mm × 35 mm) built around the ESP32-S3-WROOM-1, with the 3.3 V buck regulator, protected Li-Po charge path, and BME280 sensing all on one layout. Power-domain isolation, ground-plane continuity, and low-noise routing near the RF section and sensor interfaces were priorities throughout. Schematic review, DRC, and 3D inspection confirmed electrical correctness, manufacturability, and mechanical fit before sending the board out.</p></aside>
-        <div class="fig-grid"><figure class="figure"><img src="../images/smart-weather-station/SmartWeatherStation_PCB_Bottom.png" alt="PCB layout, bottom copper layer" width="586" height="500" loading="lazy" decoding="async"><figcaption>PCB layout — bottom copper layer (40 × 35 mm).</figcaption></figure><figure class="figure"><img src="../images/smart-weather-station/SmartWeatherStation_PCB_Top.png" alt="PCB layout, top copper layer" width="588" height="482" loading="lazy" decoding="async"><figcaption>PCB layout — top copper layer (40 × 35 mm).</figcaption></figure></div>
-        <!-- Link fehlt noch: echte Adresse statt # eintragen -->
-        <p class="link-row"><a class="btn" href="#">View on GitHub</a></p>
+        <p class="pcb-specs"><span>40 × 35 mm</span><span>2 Layers</span><span>EasyEDA</span><span>JLCPCB</span></p>
+        <p>I designed a compact two-layer PCB integrating sensing, wireless communication, power regulation and battery management. The board was manufactured by <strong>JLCPCB</strong> and was functional on its <strong>first revision</strong>.</p>
+        <figure class="zoom-figure pcb-model">
+          <div class="pcb-viewport">
+            <div class="pcb-frame">
+              <a class="zoom-image" href="../images/smart-weather-station/pcb-3d-view.png" aria-label="Enlarge the 3D board view">
+                <img src="../images/smart-weather-station/pcb-3d-view.png" width="871" height="554" loading="lazy" decoding="async" alt="EasyEDA 3D view of the populated board. The ESP32-S3 sits on the right, with USB-C at the top and the BME280 near the bottom edge." draggable="false">
+              </a>
+              <svg class="pcb-guides" width="100%" height="100%" aria-hidden="true">
+                <g data-point="1">
+                  <rect x="51.7%" y="13.5%" width="28.3%" height="8.5%" rx="5"/>
+                  <line x1="92.5%" y1="12%" x2="83.5%" y2="12%"/><line x1="83.5%" y1="12%" x2="74.6%" y2="17.7%"/>
+                  <circle cx="74.6%" cy="17.7%" r="4"/>
+                </g>
+                <g data-point="2">
+                  <rect x="27.5%" y="53.3%" width="23%" height="10.6%" rx="5"/>
+                  <line x1="7.5%" y1="57.8%" x2="37.45%" y2="57.8%"/>
+                  <circle cx="37.45%" cy="57.8%" r="4"/>
+                </g>
+                <g data-point="3">
+                  <rect x="19.1%" y="34.7%" width="30.7%" height="15.8%" rx="5"/>
+                  <line x1="7.5%" y1="27.5%" x2="16.4%" y2="27.5%"/><line x1="16.4%" y1="27.5%" x2="24.2%" y2="41.2%"/>
+                  <circle cx="24.2%" cy="41.2%" r="4"/>
+                </g>
+                <g data-point="4">
+                  <rect x="39.6%" y="69.5%" width="6.1%" height="9.2%" rx="5"/>
+                  <line x1="54.5%" y1="91.2%" x2="48.7%" y2="91.2%"/><line x1="48.7%" y1="91.2%" x2="42.6%" y2="73.9%"/>
+                  <circle cx="42.6%" cy="73.9%" r="4"/>
+                </g>
+              </svg>
+              <button type="button" class="pcb-pin" data-point="1" aria-label="1. Highlight antenna keep-out" aria-describedby="pcb-detail-1" style="left: 92.5%; top: 12%"><span>1</span></button>
+              <button type="button" class="pcb-pin" data-point="2" aria-label="2. Highlight power regulation" aria-describedby="pcb-detail-2" style="left: 7.5%; top: 57.8%"><span>2</span></button>
+              <button type="button" class="pcb-pin" data-point="3" aria-label="3. Highlight battery management" aria-describedby="pcb-detail-3" style="left: 7.5%; top: 27.5%"><span>3</span></button>
+              <button type="button" class="pcb-pin" data-point="4" aria-label="4. Highlight sensor placement" aria-describedby="pcb-detail-4" style="left: 54.5%; top: 91.2%"><span>4</span></button>
+            </div>
+          </div>
+          <figcaption><span class="pcb-context" aria-live="polite">EasyEDA · 3D board view</span></figcaption>
+        </figure>
+        <ol class="pcb-keys" aria-label="PCB layout decisions">
+          <li>
+            <h3><button type="button" data-point="1"><span class="pcb-bullet">1</span><span>Antenna Keep-Out</span></button></h3>
+            <p id="pcb-detail-1">I kept both copper layers clear beneath the ESP32-S3 antenna to minimize RF interference.</p>
+          </li>
+          <li>
+            <h3><button type="button" data-point="2"><span class="pcb-bullet">2</span><span>Power Regulation</span></button></h3>
+            <p id="pcb-detail-2">I placed the inductor and capacitors close to the LM3671 to shorten current paths and reduce switching noise.</p>
+          </li>
+          <li>
+            <h3><button type="button" data-point="3"><span class="pcb-bullet">3</span><span>Battery Management</span></button></h3>
+            <p id="pcb-detail-3">I grouped the charging and protection circuitry into a dedicated area of the PCB.</p>
+          </li>
+          <li>
+            <h3><button type="button" data-point="4"><span class="pcb-bullet">4</span><span>Sensor Placement</span></button></h3>
+            <p id="pcb-detail-4">I positioned the BME280 near the board edge to minimize thermal influence from surrounding components.</p>
+          </li>
+        </ol>
+        <h3 class="pcb-copper-title">Copper layers</h3>
+        <div class="pcb-layers">
+          <figure class="zoom-figure">
+            <a class="zoom-image" href="../images/smart-weather-station/pcb-top-layer.png" aria-label="Enlarge the top copper layer">
+              <img src="../images/smart-weather-station/pcb-top-layer.png" width="866" height="712" loading="lazy" decoding="async" alt="Top copper layer in red. The dimensioned layout shows a 40 × 35 mm board with a hatched antenna keep-out at the upper right." draggable="false">
+            </a>
+            <figcaption><span>Top copper layer</span></figcaption>
+          </figure>
+          <figure class="zoom-figure">
+            <a class="zoom-image" href="../images/smart-weather-station/pcb-bottom-layer.png" aria-label="Enlarge the bottom copper layer">
+              <img src="../images/smart-weather-station/pcb-bottom-layer.png" width="826" height="702" loading="lazy" decoding="async" alt="Bottom copper layer in blue, showing battery traces, vias and the same antenna keep-out at the upper right." draggable="false">
+            </a>
+            <figcaption><span>Bottom copper layer</span></figcaption>
+          </figure>
+        </div>
       </div>
     </section>
   </article>
