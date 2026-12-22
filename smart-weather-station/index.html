@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../css/style.css?v=20261212b">
-  <link rel="stylesheet" href="../css/pspice.css?v=3">
+  <link rel="stylesheet" href="../css/pspice.css?v=4">
   <link rel="stylesheet" href="../css/firmware.css?v=1">
   <script src="../js/pspice.js?v=3" defer></script>
   <script src="../js/firmware.js?v=1" defer></script>
@@ -55,26 +55,44 @@
   </div>
 
   <article class="wrap cs">
-    <section class="cs-section">
-      <header class="cs-head"><p class="cs-num mono">01</p><h2>Overview</h2></header>
+    <section class="cs-section weather-intro" aria-labelledby="overview-title">
+      <header class="cs-head">
+        <p class="cs-num mono">01</p>
+        <h2 id="overview-title">Overview</h2>
+      </header>
       <div class="cs-body prose">
-        <p>Temperature, humidity, and barometric pressure over Wi-Fi/BLE, from a board designed to run unattended for the long term — efficient buck regulation, a protected charge/discharge path, and firmware built around deep sleep.</p>
-        <p>An ESP32-S3-WROOM-1 handles sensing and radio; a Bosch BME280 collects environmental data over I²C; a single-cell Li-Po supplies power through a protected charge path regulated down to 3.3 V.</p>
+        <p>I designed the electronics and wrote the firmware for a weather station that creates <strong>its own Wi-Fi network</strong>. You can connect your phone and check temperature, relative humidity and barometric pressure in a browser <strong>without internet access</strong>.</p>
       </div>
     </section>
-    <section class="cs-section">
-      <header class="cs-head"><p class="cs-num mono">02</p><h2>What I built</h2></header>
+    <section class="cs-section weather-intro" aria-labelledby="built-title">
+      <header class="cs-head">
+        <p class="cs-num mono">02</p>
+        <h2 id="built-title">What I built</h2>
+      </header>
       <div class="cs-body prose">
-        <ul><li>Custom 2-layer PCB with ESP32-S3-WROOM-1</li><li>Li-Po charging + protection — TP4056, DW01, FS8205A</li><li>3.3 V synchronous buck supply</li><li>USB-C CDC flashing, no USB-UART bridge IC</li><li>Bosch BME280 environmental sensing over I²C</li><li>Full power-path and transient simulation before fabrication</li></ul>
+        <ul>
+          <li>Designed a <strong><span class="weather-unit">40 × 35 mm</span> two-layer PCB</strong> around the <span class="weather-unit">ESP32-S3-WROOM-1</span>.</li>
+          <li>Integrated Li-Po charging, cell protection and battery voltage monitoring.</li>
+          <li>Enabled programming and serial debugging over USB-C without a USB-to-UART bridge.</li>
+          <li>Used <strong>FreeRTOS</strong> to sample sensors on one core and serve web requests on the other.</li>
+          <li>Built a <strong>web dashboard</strong> that refreshes the readings every two seconds.</li>
+        </ul>
       </div>
     </section>
-    <section class="cs-section" id="system-design">
-      <header class="cs-head"><p class="cs-num mono">03</p><h2>System design</h2></header>
+    <section class="cs-section weather-intro" id="system-design" aria-labelledby="system-design-title">
+      <header class="cs-head">
+        <p class="cs-num mono">03</p>
+        <h2 id="system-design-title">System design</h2>
+      </header>
       <div class="cs-body prose">
-        <p>The BME280 runs in forced mode, powering on only when a measurement is due, to keep average draw low. An ADC input tracks battery voltage so the firmware can make informed decisions about sleep cycles and transmission intervals.</p>
-        <p>A diode-OR power path selects between USB-C 5 V and the single-cell Li-Po automatically and blocks reverse current between the two sources. The battery side runs through a TP4056 charger with DW01 + FS8205A protection against over-charge, over-discharge, and over-current, and a single 3.3 V buck rail feeds the rest of the board from whichever source is active.</p>
-        <figure class="figure"><img src="../images/smart-weather-station/system-design-buck.png" alt="System design block diagram showing the 3.3 V Buck Converter powering the ESP32-S3 and BME280." width="723" height="642" loading="lazy" decoding="async"><figcaption>System design block diagram.</figcaption></figure>
-        <aside class="callout"><p class="callout__label">RESULT</p><p>The architecture supports both tethered (USB-powered) and fully autonomous (battery-powered) operation with predictable behavior under Wi-Fi transmission bursts — suited to long-term, low-maintenance field deployment.</p></aside>
+        <p>The ESP32-S3 reads the <strong>BME280</strong> over I²C and measures battery voltage through a resistor divider. The processor and sensor share a <strong>3.3 V supply</strong> from a buck converter that draws power from USB-C or a single Li-Po cell.</p>
+        <p>To check for voltage dips on that shared supply, I simulated the switch from USB to battery power in <strong>PSpice</strong>, followed by a load increase from <span class="weather-unit">50 mA</span> to <span class="weather-unit">300 mA</span>.</p>
+        <figure class="system-diagram">
+          <div class="system-diagram__frame">
+            <img src="../images/smart-weather-station/system-design-buck.png" loading="lazy" decoding="async" width="723" height="642" alt="USB and the protected Li-Po cell feed a 3.3 V buck converter through diodes. The ESP32-S3 reads battery voltage through its ADC and communicates with the BME280 over I²C.">
+          </div>
+          <figcaption>Power and signal paths on the weather station PCB.</figcaption>
+        </figure>
       </div>
     </section>
     <section class="cs-section zoom-section" id="schematic" aria-labelledby="schematic-title">
