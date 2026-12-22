@@ -2,13 +2,6 @@
 #firmware .cs-num { line-height: 1.4; }
 .fw-content { container: firmware / inline-size; }
 .fw-content p { text-wrap: pretty; }
-.fw-specs {
-  display: flex; flex-wrap: wrap; align-items: center; row-gap: 5px;
-  color: var(--muted); font: 500 clamp(12px, 1.25vw, 14px)/1.5 var(--mono);
-}
-.fw-specs span { white-space: nowrap; }
-.fw-specs span:not(:last-child)::after { content: "·"; margin: 0 clamp(7px, 1vw, 13px); color: var(--accent); }
-.fw-specs + p { margin-top: 11px; }
 
 /* Follow the data from the sensor task through shared memory to the HTTP server. */
 #firmware .fw-diagram { margin: clamp(21px, 3.8cqw, 30px) 0 0; }
