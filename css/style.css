@@ -390,20 +390,22 @@ p { margin: 0; }
 }
 .figure video { background: #000; }
 
-/* Smart Weather Station: unterschiedliche Ausschnitte für die Karte und das Titelbild. */
+/* Smart Weather Station: Originalfoto und Maske teilen dieselben Proportionen. */
 .weather-photo {
-  display: block; overflow: hidden;
+  position: relative; display: block; overflow: hidden; aspect-ratio: 4 / 3;
   border: 1px solid var(--line); border-radius: var(--radius);
+  background: radial-gradient(ellipse 50% 48% at 50% 48%,
+    #eeeeef, #d7d6d7 46%, #b8b8ba 97%, #aaa9ab 140%);
 }
+.card__media.weather-photo { aspect-ratio: 16 / 9; }
 .weather-photo img {
+  position: absolute; left: 50%; top: 49%;
+  width: 118%; height: auto; max-width: none; max-height: none; aspect-ratio: auto;
+  transform: translate(-50%, -44%);
   border: 0; border-radius: 0;
-  transform: scale(1.18);
   filter: brightness(1.09) contrast(.96);
-  object-position: 50% 31%;
-}
-.card__media.weather-photo img {
-  object-position: center bottom;
-  transform-origin: 50% 82%;
+  -webkit-mask: url("../images/smart-weather-station/pcb-in-hand.svg") center / 100% 100% no-repeat;
+  mask: url("../images/smart-weather-station/pcb-in-hand.svg") center / 100% 100% no-repeat;
 }
 
 .fig-grid .figure img { max-height: 520px; }
