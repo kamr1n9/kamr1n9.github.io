@@ -20,6 +20,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../css/style.css?v=20261224c">
+  <link rel="stylesheet" href="../css/daq-hardware.css?v=1">
+  <script src="../js/daq-hardware.js?v=1" defer></script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -107,27 +109,80 @@
         <p>When the ADC pulls its data-ready line (DRDY) low, the STM32 can read all eight channels over SPI. I plan to stream the samples to a PC over <strong>USB</strong> for logging and analysis.</p>
       </div>
     </section>
-    <section class="cs-section">
-      <header class="cs-head"><p class="cs-num mono">03</p><h2>Hardware design</h2></header>
+    <section class="cs-section" id="front-end" aria-labelledby="front-title">
+      <header class="cs-head"><p class="cs-num mono">03a</p><h2 id="front-title">Analog front end</h2></header>
       <div class="cs-body prose">
-        <h3>Analog signal conditioning</h3>
-        <p>The analog frontend was designed to support multiple input types, including low-voltage sensor outputs, 0–10 V analog signals, and differential inputs. Each channel type uses a dedicated conditioning stage to prepare the signal for accurate conversion by the ADS131M08.</p>
-        <p>For the 3.3 V sensor channels, the frontend includes input protection, attenuation, RC filtering, and MCP6072 buffer stages. The 0–10 V channels use voltage dividers and filtering to scale higher input levels to a range compatible with the ADC. Differential channels are conditioned through a symmetric RC network to preserve signal balance while reducing high-frequency noise.</p>
-        <p>I used LTspice to simulate and evaluate the analog input circuitry before hardware testing. The simulations covered voltage scaling, frequency response, and transient behavior.</p>
-        <figure class="figure"><img src="../images/channel-precision-data-acquisition-system/image8-1.png" alt="Image" width="1122" height="543" loading="lazy" decoding="async"></figure>
-        <h3>Circuit simulation</h3>
-        <p>I used LTspice to evaluate the voltage scaling, frequency response, and transient behavior of the analog input circuitry.</p>
-        <p>During the AC analysis, I examined both the magnitude response (dB) and phase shift (degrees) across different frequencies. At low frequencies, the circuit showed a gain of approximately −9.54 dB due to the voltage divider. At the cutoff frequency of approximately 208 Hz, the gain decreased to −12.55 dB, representing an additional 3 dB attenuation, while the phase shift reached −45°. At higher frequencies, the attenuation increased and the phase approached −90°, confirming the expected behavior of a first-order RC low-pass filter.</p>
-        <p>I also simulated the MCP6072 voltage follower, verifying that its output closely follows the filtered input signal under the simulated conditions.</p>
-        <div class="fig-grid fig-grid--stack"><figure class="figure"><img src="../images/channel-precision-data-acquisition-system/image5.png" alt="LTspice simulation of the analog input circuit" width="1600" height="710" loading="lazy" decoding="async"></figure><figure class="figure"><img src="../images/channel-precision-data-acquisition-system/image8.png" alt="AI4 to AI5 0-10 V input scaling and filtering" width="1122" height="543" loading="lazy" decoding="async"><figcaption>AI4 – AI5 0–10 V Input Scaling and Filtering</figcaption></figure></div>
+        <p>I designed three input circuits so the same board can read low-voltage sensors, industrial transmitters and differential signals.</p>
+        <div class="daq-inputs">
+          <div class="daq-tabs" role="tablist" aria-label="Input circuit" hidden>
+            <button type="button" role="tab" id="low-tab" aria-controls="low" aria-selected="true">0–3.3 V</button>
+            <button type="button" role="tab" id="high-tab" aria-controls="high" aria-selected="false" tabindex="-1">0–10 V</button>
+            <button type="button" role="tab" id="diff-tab" aria-controls="diff" aria-selected="false" tabindex="-1">Differential</button>
+          </div>
+          <div id="low" class="daq-input" role="tabpanel" aria-labelledby="low-tab" tabindex="0">
+            <p>On <strong>AI0–AI3</strong>, a 20&nbsp;kΩ / 10&nbsp;kΩ divider scales <strong>3.3&nbsp;V to 1.10&nbsp;V</strong>. I added an RC filter to reduce high-frequency noise and an MCP6072 voltage follower to isolate the filter from the ADC input.</p>
+            <figure class="daq-figure">
+              <button class="daq-image" type="button" data-label="AI0–AI3 · Sensor inputs" aria-haspopup="dialog" aria-label="Enlarge AI0–AI3 · Sensor inputs">
+                <img src="../images/channel-precision-data-acquisition-system/daq-low.svg" alt="KiCad schematic of the four 0–3.3 V inputs with protection diodes, dividers, filters and dual buffers U7 and U10." width="2150" height="810" loading="lazy" decoding="async">
+                <span class="daq-zoom-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"><circle cx="10" cy="10" r="6.7"/><path d="M15 15l5.5 5.5M7.2 10h5.6M10 7.2v5.6"/></svg></span>
+              </button>
+              <figcaption><b>AI0–AI3</b> · Calculated RC cutoff of 208&nbsp;Hz before the buffer, assuming a low-impedance source.</figcaption>
+            </figure>
+          </div>
+          <div id="high" class="daq-input" role="tabpanel" aria-labelledby="high-tab" tabindex="0">
+            <p>On <strong>AI4–AI5</strong>, I used an 82&nbsp;kΩ / 10&nbsp;kΩ divider to scale <strong>10&nbsp;V to 1.09&nbsp;V</strong>. This lets a 0–10&nbsp;V transmitter use nearly the same ADC input range as a 3.3&nbsp;V sensor. An MCP6072 buffers both filtered signals.</p>
+            <figure class="daq-figure">
+              <button class="daq-image" type="button" data-label="AI4–AI5 · Transmitter inputs" aria-haspopup="dialog" aria-label="Enlarge AI4–AI5 · Transmitter inputs">
+                <img src="../images/channel-precision-data-acquisition-system/daq-high.svg" alt="KiCad schematic of the two 0–10 V inputs with dividers, RC filters and dual buffer U8." width="1610" height="690" loading="lazy" decoding="async">
+                <span class="daq-zoom-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"><circle cx="10" cy="10" r="6.7"/><path d="M15 15l5.5 5.5M7.2 10h5.6M10 7.2v5.6"/></svg></span>
+              </button>
+              <figcaption><b>AI4–AI5</b> · Calculated RC cutoff of 161&nbsp;Hz before the buffer, assuming a low-impedance source.</figcaption>
+            </figure>
+          </div>
+          <div id="diff" class="daq-input" role="tabpanel" aria-labelledby="diff-tab" tabindex="0">
+            <p>On <strong>AI6–AI7</strong>, the ADC measures the voltage difference between two leads. I placed a 1&nbsp;kΩ resistor in each lead and a 10&nbsp;nF capacitor across the pair to filter high-frequency noise while keeping the two signal paths balanced.</p>
+            <figure class="daq-figure">
+              <button class="daq-image" type="button" data-label="AI6–AI7 · Differential inputs" aria-haspopup="dialog" aria-label="Enlarge AI6–AI7 · Differential inputs">
+                <img src="../images/channel-precision-data-acquisition-system/daq-differential.svg" alt="KiCad schematic of both balanced RC networks connected to the differential inputs of the ADC." width="1200" height="320" loading="lazy" decoding="async">
+                <span class="daq-zoom-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"><circle cx="10" cy="10" r="6.7"/><path d="M15 15l5.5 5.5M7.2 10h5.6M10 7.2v5.6"/></svg></span>
+              </button>
+              <figcaption><b>AI6–AI7</b> · Each filtered pair connects directly to the ADC.</figcaption>
+            </figure>
+          </div>
+        </div>
       </div>
     </section>
-    <section class="cs-section">
-      <header class="cs-head"><p class="cs-num mono">04</p><h2>Data conversion &amp; control</h2></header>
+    <section class="cs-section" id="ltspice" aria-labelledby="lt-title">
+      <header class="cs-head"><p class="cs-num mono">03b</p><h2 id="lt-title">LTspice simulation</h2></header>
       <div class="cs-body prose">
-        <p>The system integrates a Texas Instruments ADS131M08 24-bit ADC capable of simultaneously sampling eight analog channels. An external 6.192 MHz oscillator provides the ADC clock, while an STM32F303 microcontroller serves as the central controller.</p>
-        <p>The ADC and microcontroller are connected through SPI, with dedicated data-ready and synchronization signals for acquisition control. The STM32 also provides hardware interfaces for USB, CAN, UART, and I²C communication, supporting future firmware-based data processing and transmission.</p>
-        <div class="fig-grid fig-grid--stack"><figure class="figure"><img src="../images/channel-precision-data-acquisition-system/image7.png" alt="8-channel 24-bit ADC circuit" width="1195" height="522" loading="lazy" decoding="async"><figcaption>8-Channel 24-bit ADC Circuit — ADC integration, clocking, and SPI interface</figcaption></figure><figure class="figure"><img src="../images/channel-precision-data-acquisition-system/image2.png" alt="STM32F303 microcontroller circuit" width="846" height="663" loading="lazy" decoding="async"><figcaption>Microcontroller Circuit — STM32F303 with communication, clock, and debugging connections</figcaption></figure></div>
+        <p>I applied a 0–3.3&nbsp;V pulse to <strong>AI0</strong> in LTspice to check the divider ratio and the buffer response. The filtered signal rose to <strong>1.10&nbsp;V</strong>, as expected. The buffer output followed it so closely that the two traces overlap during both the rise and fall.</p>
+        <figure class="daq-figure">
+          <button class="daq-image" type="button" data-label="LTspice · AI0 transient response" aria-haspopup="dialog" aria-label="Enlarge LTspice · AI0 transient response">
+            <img src="../images/channel-precision-data-acquisition-system/image5.png" alt="Original LTspice screenshot showing the pulse source, divider, RC filter and overlapping filtered and buffered voltages over 20 ms." width="1600" height="710" loading="lazy" decoding="async">
+          </button>
+          <figcaption><b>AI0 transient response</b> · I used the single-channel MCP6071 model in LTspice. The PCB design uses the dual-channel MCP6072.</figcaption>
+        </figure>
+      </div>
+    </section>
+    <section class="cs-section" id="control" aria-labelledby="control-title">
+      <header class="cs-head"><p class="cs-num mono">04</p><h2 id="control-title">Data conversion &amp; control</h2></header>
+      <div class="cs-body prose">
+        <p>I chose the <strong>24-bit ADS131M08</strong> to sample all eight channels simultaneously. This keeps readings aligned when comparing signals that change together, such as pressure and flow. An external <strong>8.192&nbsp;MHz oscillator</strong> supplies the ADC clock.</p>
+        <figure class="daq-figure">
+          <button class="daq-image" type="button" data-label="ADS131M08 · U6" aria-haspopup="dialog" aria-label="Enlarge ADS131M08 · U6">
+            <img src="../images/channel-precision-data-acquisition-system/daq-adc.svg" alt="ADS131M08 with eight inputs, decoupling capacitors, external oscillator Y2 and SPI connections." width="2600" height="1180" loading="lazy" decoding="async">
+            <span class="daq-zoom-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"><circle cx="10" cy="10" r="6.7"/><path d="M15 15l5.5 5.5M7.2 10h5.6M10 7.2v5.6"/></svg></span>
+          </button>
+          <figcaption><b>ADS131M08 (U6)</b> · The six single-ended channels share a ground reference. AI6 and AI7 each use a differential pair.</figcaption>
+        </figure>
+        <p>When the ADC pulls <strong>DRDY</strong> low, the <strong>STM32F303</strong> can read all eight results over SPI. I connected a separate SYNC/RESET line so the controller can restart or synchronize conversions. I plan to stream the readings to a PC over USB.</p>
+        <figure class="daq-figure">
+          <button class="daq-image" type="button" data-label="STM32F303 · U1" aria-haspopup="dialog" aria-label="Enlarge STM32F303 · U1">
+            <img src="../images/channel-precision-data-acquisition-system/daq-mcu.svg" alt="STM32F303 microcontroller with an 8 MHz crystal, ADC control lines, SPI and USB data pins." width="1980" height="1230" loading="lazy" decoding="async">
+            <span class="daq-zoom-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"><circle cx="10" cy="10" r="6.7"/><path d="M15 15l5.5 5.5M7.2 10h5.6M10 7.2v5.6"/></svg></span>
+          </button>
+          <figcaption><b>STM32F303 (U1)</b> · The microcontroller has its own 8&nbsp;MHz crystal (Y1).</figcaption>
+        </figure>
       </div>
     </section>
     <section class="cs-section">
@@ -137,12 +192,25 @@
         <p>For communication and system expansion, the hardware incorporates USB, CAN, UART, I²C, and SPI interfaces, along with SWD for programming and debugging the STM32 microcontroller.</p>
       </div>
     </section>
-    <section class="cs-section">
+    <section class="cs-section" id="pcb">
       <header class="cs-head"><p class="cs-num mono">06</p><h2>PCB design &amp; layout</h2></header>
       <div class="cs-body prose">
         <p>Following the schematic design, I developed the PCB layout for the 8-channel data acquisition system, integrating the analog signal conditioning circuits, ADS131M08 ADC, STM32F303 microcontroller, power regulation, and communication interfaces onto a single board.</p>
         <p>The layout process involved component placement, signal routing, and power distribution, with particular attention to the integration of sensitive analog circuitry alongside digital components. The PCB layout is complete, and I plan to have JLCPCB fabricate the board.</p>
-        <figure class="figure"><img src="../images/channel-precision-data-acquisition-system/image1.png" alt="PCB layout of the DAQ board" width="756" height="756" loading="lazy" decoding="async"><figcaption>PCB layout highlighting component placement, signal routing, and interconnections across the mixed-signal circuitry.</figcaption></figure>
+        <div class="daq-board-pair">
+          <figure class="daq-figure">
+            <button class="daq-image" type="button" data-label="PCB layout" aria-haspopup="dialog" aria-label="Enlarge PCB layout">
+              <img src="../images/channel-precision-data-acquisition-system/image1.png" alt="PCB layout of the DAQ board" width="756" height="756" loading="lazy" decoding="async">
+            </button>
+            <figcaption>PCB layout highlighting component placement, signal routing, and interconnections across the mixed-signal circuitry.</figcaption>
+          </figure>
+          <figure class="daq-figure">
+            <button class="daq-image" type="button" data-label="KiCad 3D Viewer" aria-haspopup="dialog" aria-label="Enlarge KiCad 3D Viewer">
+              <img src="../images/channel-precision-data-acquisition-system/daq-kicad-3d-view.png" alt="Top view of the DAQ board in the KiCad 3D Viewer with all nine ICs, pin headers and the USB-C connector." width="1724" height="930" loading="lazy" decoding="async">
+            </button>
+            <figcaption>Component placement in the KiCad 3D Viewer.</figcaption>
+          </figure>
+        </div>
       </div>
     </section>
     <section class="cs-section">
@@ -160,6 +228,19 @@
     <a href="../blinddrive/"><span class="mono faint">NEXT →</span><strong>BlindDrive: Fail-Safe Sensor Fusion</strong></a>
   </nav>
 </main>
+
+<dialog class="daq-zoom" aria-labelledby="daq-title">
+  <div class="daq-zoom-bar">
+    <span id="daq-title"></span>
+    <div>
+      <button type="button" data-zoom-out aria-label="Zoom out">−</button>
+      <button type="button" data-zoom-in aria-label="Zoom in">+</button>
+      <button type="button" data-fit>Fit</button>
+      <button type="button" data-close autofocus>Close</button>
+    </div>
+  </div>
+  <div class="daq-zoom-pan" tabindex="0"><img alt=""></div>
+</dialog>
 
 <footer class="site-footer">
   <div class="wrap mono">
