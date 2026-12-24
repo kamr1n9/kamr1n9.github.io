@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../css/style.css?v=20261224b">
+  <link rel="stylesheet" href="../css/style.css?v=20261224c">
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -63,11 +63,48 @@
         <p class="daq-progress"><span>Hardware design complete</span><span class="separator"> · </span><span>Firmware in progress</span><span class="separator"> · </span><span>Fabrication planned</span></p>
       </div>
     </section>
-    <section class="cs-section">
-      <header class="cs-head"><p class="cs-num mono">02</p><h2>System architecture</h2></header>
+    <section class="cs-section" aria-labelledby="daq-architecture">
+      <header class="cs-head"><p class="cs-num mono">02</p><h2 id="daq-architecture">System architecture</h2></header>
       <div class="cs-body prose">
-        <figure class="figure"><img src="../images/channel-precision-data-acquisition-system/image4.png" alt="System architecture block diagram" width="1252" height="652" loading="lazy" decoding="async"></figure>
-        <p>The system consists of three main stages: analog signal conditioning, analog-to-digital conversion, and microcontroller-based data acquisition. Incoming sensor signals are conditioned through protection circuits, voltage dividers, RC filters, and operational amplifiers before being sampled by the ADS131M08. An STM32F303 microcontroller interfaces with the ADC through SPI and provides connectivity through USB, CAN, UART, I²C, and SPI.</p>
+        <figure class="daq-architecture">
+          <div class="daq-path" role="img" aria-label="AI0 through AI3 use 3-to-1 dividers and AI4 and AI5 use 9.2-to-1 dividers. Each of these inputs has protection, an RC filter and an MCP6072 buffer. AI6 and AI7 each use a symmetric RC filter. All eight channels feed the ADS131M08. SPI carries commands and readings in opposite directions. DRDY runs from the ADC to the STM32F303, and SYNC/RESET runs from the STM32 to the ADC. USB is the planned connection to a PC.">
+            <div class="daq-bank">
+              <div class="daq-in">
+                <div><span class="mono">AI0–AI3</span><b>0–3.3 V</b></div>
+                <span>Protection<span class="daq-step">3:1 divider</span></span>
+                <span>RC filter<span class="daq-step"><span class="daq-part">MCP6072 </span>buffer</span></span>
+              </div>
+              <div class="daq-in">
+                <div><span class="mono">AI4–AI5</span><b>0–10 V</b></div>
+                <span>Protection<span class="daq-step">9.2:1 divider</span></span>
+                <span>RC filter<span class="daq-step"><span class="daq-part">MCP6072 </span>buffer</span></span>
+              </div>
+              <div class="daq-in daq-diff">
+                <div><span class="mono">AI6–AI7</span><b>Differential</b></div>
+                <span>Symmetric RC filter</span><span>Direct to ADC</span>
+              </div>
+            </div>
+            <div class="daq-unit daq-adc">
+              <b>ADS131M08</b>
+              <span>24-bit ADC</span>
+              <span>8 channels</span>
+            </div>
+            <div class="daq-signals">
+              <span class="daq-wire daq-spi"><span>SPI</span></span>
+              <span class="daq-wire daq-ready"><span>DRDY</span></span>
+              <span class="daq-wire daq-sync"><span>SYNC/RESET</span></span>
+            </div>
+            <div class="daq-unit daq-mcu">
+              <b>STM32F303</b>
+              <span>Microcontroller</span>
+            </div>
+            <span class="daq-wire daq-usb"><span>USB</span></span>
+            <b class="daq-host">PC</b>
+          </div>
+          <figcaption>The board has separate 3.3&nbsp;V analog and digital supplies and connections for CAN, UART, I²C and the shared SPI bus.</figcaption>
+        </figure>
+        <p>I sized the voltage dividers so that 3.3&nbsp;V and 10&nbsp;V both scale down to about <strong>1.1&nbsp;V at the ADC</strong>. On each differential channel, equal resistors in the two signal paths keep the RC filter balanced.</p>
+        <p>When the ADC pulls its data-ready line (DRDY) low, the STM32 can read all eight channels over SPI. I plan to stream the samples to a PC over <strong>USB</strong> for logging and analysis.</p>
       </div>
     </section>
     <section class="cs-section">
