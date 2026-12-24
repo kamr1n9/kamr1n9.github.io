@@ -425,6 +425,16 @@ p { margin: 0; }
 .card__media.daq-render { aspect-ratio: 16 / 9; }
 .card__media.daq-render > img { transform: translate(-1.3%, -1.1%) scale(1.035); }
 
+/* DAQ – Project overview */
+.daq-progress { font-size: 15px; line-height: 1.6; color: var(--muted); text-wrap: balance; }
+.daq-progress span { white-space: nowrap; }
+[aria-labelledby="daq-overview-title"] .cs-body p { text-wrap: pretty; }
+@media (max-width: 600px) {
+  .daq-progress { font-size: 14px; }
+  .daq-progress span { display: block; }
+  .daq-progress .separator { display: none; }
+}
+
 .fig-grid .figure img { max-height: 520px; }
 .figure--small img { max-height: 500px; }
 .figure figcaption { margin-top: 8px; font-size: 14px; line-height: 1.5; color: var(--faint); }

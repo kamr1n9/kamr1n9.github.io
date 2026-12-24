@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>8-Channel Precision Data Acquisition System – Kamran Agayev</title>
-  <meta name="description" content="A custom 8-channel data acquisition system for measuring and digitizing analog sensor signals — schematic and PCB layout complete, board currently in…">
+  <meta name="description" content="I designed this board to sample eight analog signals simultaneously. One possible use is tracking pressure, flow and temperature on a pump test bench.">
   <link rel="canonical" href="https://kamranaghayev.co/channel-precision-data-acquisition-system/">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://kamranaghayev.co/channel-precision-data-acquisition-system/">
   <meta property="og:title" content="8-Channel Precision Data Acquisition System – Kamran Agayev">
-  <meta property="og:description" content="A custom 8-channel data acquisition system for measuring and digitizing analog sensor signals — schematic and PCB layout complete, board currently in…">
+  <meta property="og:description" content="I designed this board to sample eight analog signals simultaneously. One possible use is tracking pressure, flow and temperature on a pump test bench.">
   <meta property="og:image" content="https://kamranaghayev.co/images/projects/daq-rev1b-card.png">
   <meta property="og:image:width" content="1568">
   <meta property="og:image:height" content="872">
@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../css/style.css?v=20261224a">
+  <link rel="stylesheet" href="../css/style.css?v=20261224b">
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -42,25 +42,25 @@
       <a class="back mono" href="../#projects">← All projects</a>
       <p class="mono accent">ONGOING · DATA ACQUISITION</p>
       <h1>8-Channel Precision Data Acquisition System</h1>
-      <p class="lead">A custom 8-channel data acquisition system for measuring and digitizing analog sensor signals — schematic and PCB layout complete, board currently in fabrication.</p>
+      <p class="lead">I designed this board to sample eight analog signals simultaneously. One possible use is tracking pressure, flow and temperature on a pump test bench.</p>
       <ul class="chips"><li>TI ADS131M08 24-bit ADC</li><li>STM32F303</li><li>Analog Front End</li><li>LTspice</li><li>Mixed-Signal PCB</li></ul>
     </div>
     <div class="page-head__media">
       <figure class="figure figure--hero">
         <span class="daq-render"><img src="../images/channel-precision-data-acquisition-system/daq-rev1b-3d.png" alt="KiCad rendering of the DAQ board with the STM32, eight-channel ADC and USB-C connector" width="2384" height="1768" decoding="async"></span>
-        <figcaption>3D visualization of the custom-designed data acquisition board, showing component arrangement, connectors, and overall board architecture.</figcaption>
+        <figcaption>KiCad 3D render · Rev. 1.0B · 60 × 60 mm · 2 layers</figcaption>
       </figure>
     </div>
   </div>
 
   <article class="wrap cs">
-    <section class="cs-section">
-      <header class="cs-head"><p class="cs-num mono">01</p><h2>Project overview</h2></header>
+    <section class="cs-section" aria-labelledby="daq-overview-title">
+      <header class="cs-head"><p class="cs-num mono">01</p><h2 id="daq-overview-title">Project overview</h2></header>
       <div class="cs-body prose">
-        <p>This project focuses on the design and development of a custom 8-channel data acquisition (DAQ) system for measuring and digitizing analog sensor signals.</p>
-        <p>The hardware integrates a 24-bit Texas Instruments ADS131M08 simultaneous-sampling ADC with an STM32F303 microcontroller, dedicated analog signal conditioning circuits, and separate analog and digital power supplies.</p>
-        <p>The system features four 3.3 V sensor inputs, two 0–10 V analog inputs, and two differential inputs, along with USB, SPI, I²C, UART, and CAN interfaces.</p>
-        <p>The schematic design and PCB layout have been completed, and the board is currently in fabrication. Firmware development and hardware validation are planned for the next stage.</p>
+        <p>The board has <strong>four 0–3.3&nbsp;V inputs</strong> for analog sensors, <strong>two 0–10&nbsp;V inputs</strong> for industrial transmitters and <strong>two differential inputs</strong>. Three channels could track inlet pressure, outlet pressure and flow rate as pump speed changes.</p>
+        <p>I chose the 24-bit ADS131M08 because it samples all eight channels simultaneously, keeping pressure and flow readings aligned in time. The STM32F303 uses SPI to configure the ADC and read the samples.</p>
+        <p>I designed the analog front end, drew the schematic and routed the two-layer PCB in KiCad. My LTspice simulation showed that the low-voltage stage scales 3.3&nbsp;V to 1.1&nbsp;V.</p>
+        <p class="daq-progress"><span>Hardware design complete</span><span class="separator"> · </span><span>Firmware in progress</span><span class="separator"> · </span><span>Fabrication planned</span></p>
       </div>
     </section>
     <section class="cs-section">
